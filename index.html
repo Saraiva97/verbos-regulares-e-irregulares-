@@ -2005,6 +2005,23 @@
         applyPages();
     }
 
+    function getAcceptedVariants(expectedStr) {
+        const full = String(expectedStr || '').trim().toLowerCase();
+        if (!full) return [];
+        const parts = full.split('/').map(s => s.trim()).filter(Boolean);
+        return parts.length > 1 ? [full, ...parts] : [full];
+    }
+    function isAnswerMatch(userVal, expectedStr) {
+        const val = String(userVal || '').trim().toLowerCase();
+        if (!val) return false;
+        return getAcceptedVariants(expectedStr).includes(val);
+    }
+    function isAnswerPrefix(userVal, expectedStr) {
+        const val = String(userVal || '').trim().toLowerCase();
+        if (!val) return true;
+        return getAcceptedVariants(expectedStr).some(v => v.startsWith(val));
+    }
+
     function getRandomVerb() {
         if (activeVerbs.length === 0) return null;
         let pool = activeVerbs;
@@ -2471,8 +2488,18 @@
         ['racePast', 'raceParticiple'].forEach(id => {
             document.getElementById(id).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); startRace(); } });
         });
+        const conjFieldMap = { conjPresent: 'present', conjPast: 'past', conjParticiple: 'participle' };
         ['conjPresent', 'conjPast', 'conjParticiple'].forEach(id => {
-            document.getElementById(id).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); checkConjugation(); } });
+            const el = document.getElementById(id);
+            el.addEventListener('input', function() { checkConjField(this, conjFieldMap[id]); });
+            el.addEventListener('keydown', e => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    const next = getTargetFieldInput(['conjPresent', 'conjPast', 'conjParticiple'].filter(x => x !== id));
+                    if (next) next.focus();
+                    else checkConjugation();
+                }
+            });
         });
         ['boardPast', 'boardParticiple'].forEach(id => {
             document.getElementById(id).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submitBoardAnswer(); } });
@@ -2535,9 +2562,11 @@
     // 🪢 FORCA
     // ============================================================
     let hangmanVerb = null, hangmanWord = '', hangmanGuessed = [], hangmanWrongs = 0, hangmanOver = false;
+    let hangmanNextTimeout = null;
     const HANGMAN_MAX = 6, HANGMAN_EMOJIS = ['😊','😅','😰','😱','🥶','💀','☠️'];
 
     function startHangman() {
+        if (hangmanNextTimeout) { clearTimeout(hangmanNextTimeout); hangmanNextTimeout = null; }
         if (activeVerbs.length === 0) {
             document.getElementById('hintWord').textContent = '—';
             document.getElementById('wordDisplay').textContent = 'Carregue os dados';
@@ -2556,12 +2585,24 @@
         document.getElementById('statusText').style.color = 'rgba(255,255,255,0.8)';
         renderHangmanWord(); renderHangmanLetters();
     }
-    function renderHangmanWord() {
+    function isHangmanCompleted() {
+        if (!hangmanWord) return false;
+        const parts = hangmanWord.split('/').map(s => s.trim()).filter(Boolean);
+        return parts.some(part => {
+            for (const ch of part) {
+                if (ch === ' ' || ch === '-') continue;
+                if (!hangmanGuessed.includes(ch)) return false;
+            }
+            return true;
+        });
+    }
+    function renderHangmanWord(revealAll = false) {
         let disp = '';
         for (const ch of hangmanWord) {
             if (ch === ' ') disp += '  ';
             else if (ch === '-') disp += '- ';
-            else if (hangmanGuessed.includes(ch)) disp += ch + ' ';
+            else if (ch === '/') disp += '/ ';
+            else if (revealAll || hangmanGuessed.includes(ch)) disp += ch + ' ';
             else disp += '_ ';
         }
         document.getElementById('wordDisplay').textContent = disp;
@@ -2599,12 +2640,16 @@
             if (btn) btn.classList.add('correct');
             playCorrectSound();
             renderHangmanWord();
-            if (!document.getElementById('wordDisplay').textContent.includes('_')) {
+            if (isHangmanCompleted()) {
+                renderHangmanWord(true);
                 markVerbResult(hangmanVerb, hangmanWrongs > 0);
                 document.getElementById('statusText').textContent = '🎉 PARABÉNS! Acertou!';
                 document.getElementById('statusText').style.color = '#4ade80';
                 hangmanOver = true;
                 document.querySelectorAll('#lettersGrid .letter-btn').forEach(b => b.disabled = true);
+                hangmanNextTimeout = setTimeout(() => {
+                    if (document.getElementById('game-hangman').classList.contains('active')) startHangman();
+                }, 1100);
             }
         } else {
             if (btn) btn.classList.add('wrong');
@@ -2622,6 +2667,7 @@
     }
     function showHangmanAnswer() {
         if (!hangmanVerb) return;
+        if (hangmanNextTimeout) { clearTimeout(hangmanNextTimeout); hangmanNextTimeout = null; }
         if (!hangmanOver) markVerbResult(hangmanVerb, true);
         document.getElementById('wordDisplay').textContent = hangmanWord;
         document.getElementById('statusText').textContent = '💡 ' + hangmanVerb.present + ' → ' + hangmanVerb.past + ' → ' + hangmanVerb.participle + ' = ' + hangmanVerb.translation;
@@ -2658,8 +2704,8 @@
     function checkRaceField(input, field) {
         if (!raceRunning || !raceVerb) return;
         const val = input.value.trim().toLowerCase();
-        const correct = (field === 'past' ? raceVerb.past : raceVerb.participle).toLowerCase();
-        if (val === correct) {
+        const expected = field === 'past' ? raceVerb.past : raceVerb.participle;
+        if (isAnswerMatch(val, expected)) {
             input.className = 'correct'; input.disabled = true;
             playCorrectSound();
             if (field === 'past') { racePastDone = true; document.getElementById('raceParticiple').focus(); }
@@ -2684,8 +2730,12 @@
             }
         } else {
             if (val.length > 0) {
-                input.className = 'wrong';
-                if (!correct.startsWith(val)) raceHadMistake = true;
+                if (!isAnswerPrefix(val, expected)) {
+                    input.className = 'wrong';
+                    raceHadMistake = true;
+                } else {
+                    input.className = '';
+                }
             } else {
                 input.className = '';
             }
@@ -2713,11 +2763,13 @@
     // 📝 CONJUGAÇÃO
     // ============================================================
     let conjVerb = null, conjHits = 0, conjLocked = false, conjHadMistake = false;
+    let conjPresentDone = false, conjPastDone = false, conjPartDone = false;
 
     function startConjugation() {
         if (activeVerbs.length === 0) { document.getElementById('conjWord').textContent = '—'; return; }
         const v = getRandomVerb(); if (!v) return;
         conjVerb = v; conjLocked = false; conjHadMistake = false;
+        conjPresentDone = false; conjPastDone = false; conjPartDone = false;
         document.getElementById('conjWord').textContent = v.translation;
         document.getElementById('conjTranslation').textContent = currentDir === 'en2pt'
             ? '🔎 Dica: ' + v.present
@@ -2730,6 +2782,64 @@
         document.getElementById('conjResult').style.color = 'rgba(255,255,255,0.8)';
         document.getElementById('conjPresent').focus();
     }
+
+    function checkConjField(input, field) {
+        if (!conjVerb || conjLocked) return;
+        const val = input.value.trim().toLowerCase();
+        const expected = conjVerb[field];
+
+        if (!val) {
+            input.className = '';
+            return;
+        }
+
+        if (isAnswerMatch(val, expected)) {
+            input.className = 'correct';
+            input.disabled = true;
+            playCorrectSound();
+            document.getElementById('conjResult').textContent = '';
+
+            if (field === 'present') {
+                conjPresentDone = true;
+                const next = getTargetFieldInput(['conjPast', 'conjParticiple']);
+                if (next) next.focus();
+            } else if (field === 'past') {
+                conjPastDone = true;
+                const next = getTargetFieldInput(['conjParticiple', 'conjPresent']);
+                if (next) next.focus();
+            } else {
+                conjPartDone = true;
+                const next = getTargetFieldInput(['conjPresent', 'conjPast']);
+                if (next) next.focus();
+            }
+
+            if (conjPresentDone && conjPastDone && conjPartDone) {
+                finalizeConjugationSuccess();
+            }
+        } else if (!isAnswerPrefix(val, expected)) {
+            input.className = 'wrong';
+            conjHadMistake = true;
+        } else {
+            input.className = '';
+        }
+    }
+
+    function finalizeConjugationSuccess() {
+        if (!conjVerb || conjLocked) return;
+        conjLocked = true;
+        markVerbResult(conjVerb, conjHadMistake);
+        ['conjPresent', 'conjPast', 'conjParticiple'].forEach(id => {
+            const el = document.getElementById(id);
+            el.className = 'correct';
+            el.disabled = true;
+        });
+        conjHits++;
+        document.getElementById('conjHits').textContent = conjHits;
+        document.getElementById('conjResult').textContent = '✅ Correto! +1';
+        document.getElementById('conjResult').style.color = '#4ade80';
+        setTimeout(startConjugation, 700);
+    }
+
     function checkConjugation() {
         if (!conjVerb || conjLocked) return;
         const pairs = [
@@ -2741,30 +2851,35 @@
         pairs.forEach(([id, field]) => {
             const el = document.getElementById(id);
             const val = el.value.trim().toLowerCase();
-            const correct = conjVerb[field].toLowerCase();
-            if (!val) { allOk = false; return; }
-            if (val === correct) { el.className = 'correct'; }
-            else { el.className = 'wrong'; allOk = false; }
+            const expected = conjVerb[field];
+            if (isAnswerMatch(val, expected)) {
+                el.className = 'correct';
+                el.disabled = true;
+                if (field === 'present') conjPresentDone = true;
+                if (field === 'past') conjPastDone = true;
+                if (field === 'participle') conjPartDone = true;
+            } else {
+                el.className = 'wrong';
+                allOk = false;
+            }
         });
         if (allOk) {
-            markVerbResult(conjVerb, conjHadMistake);
-            pairs.forEach(([id]) => { document.getElementById(id).disabled = true; });
-            conjHits++; document.getElementById('conjHits').textContent = conjHits;
             playCorrectSound();
-            document.getElementById('conjResult').textContent = '✅ Correto! +1';
-            document.getElementById('conjResult').style.color = '#4ade80';
-            conjLocked = true;
-            setTimeout(startConjugation, 1100);
+            finalizeConjugationSuccess();
         } else {
             conjHadMistake = true;
+            const next = getTargetFieldInput(['conjPresent', 'conjPast', 'conjParticiple']);
+            if (next) next.focus();
             document.getElementById('conjResult').textContent = '❌ Verifique os campos destacados';
             document.getElementById('conjResult').style.color = '#f87171';
         }
     }
+
     function showConjAnswer() {
         if (!conjVerb) return;
         conjHadMistake = true;
         markVerbResult(conjVerb, true);
+        conjPresentDone = true; conjPastDone = true; conjPartDone = true;
         document.getElementById('conjPresent').value = conjVerb.present;
         document.getElementById('conjPast').value = conjVerb.past;
         document.getElementById('conjParticiple').value = conjVerb.participle;
@@ -2947,8 +3062,8 @@
         const p = document.getElementById('boardPast'), pp = document.getElementById('boardParticiple');
         const valP = p.value.trim().toLowerCase(), valPp = pp.value.trim().toLowerCase();
         if (!valP || !valPp) return;
-        const okP = valP === boardVerb.past.toLowerCase();
-        const okPp = valPp === boardVerb.participle.toLowerCase();
+        const okP = isAnswerMatch(valP, boardVerb.past);
+        const okPp = isAnswerMatch(valPp, boardVerb.participle);
         if (okP && okPp) {
             markVerbResult(boardVerb, boardHadMistake);
             p.className = 'correct'; pp.className = 'correct';
@@ -3173,14 +3288,14 @@
         const val = input.value.trim().toLowerCase();
         if (!val) { input.className = ''; return; }
         const field = input.id === 'battlePast' ? 'past' : 'participle';
-        const correct = battleVerb[field].toLowerCase();
-        if (val === correct) {
+        const expected = battleVerb[field];
+        if (isAnswerMatch(val, expected)) {
             input.className = 'correct'; input.disabled = true;
             playCorrectSound();
             if (field === 'past') { battlePastDone = true; document.getElementById('battleParticiple').focus(); }
             else { battlePartDone = true; }
             if (battlePastDone && battlePartDone) submitBattleAnswer();
-        } else if (!correct.startsWith(val)) {
+        } else if (!isAnswerPrefix(val, expected)) {
             input.className = 'wrong';
             battleHadMistake = true;
         } else {
@@ -3190,8 +3305,8 @@
     function submitBattleAnswer() {
         if (!battleRoundActive || !battleVerb) return;
         const p = document.getElementById('battlePast'), pp = document.getElementById('battleParticiple');
-        if (p.value.trim().toLowerCase() !== battleVerb.past.toLowerCase()) return;
-        if (pp.value.trim().toLowerCase() !== battleVerb.participle.toLowerCase()) return;
+        if (!isAnswerMatch(p.value, battleVerb.past)) return;
+        if (!isAnswerMatch(pp.value, battleVerb.participle)) return;
         if (battleCpuInterval) { clearInterval(battleCpuInterval); battleCpuInterval = null; }
         markVerbResult(battleVerb, battleHadMistake);
         battlePlayer++; updateBattleScore();
@@ -3440,16 +3555,19 @@
         if (v[doneKey]) { inp.value = correctValue; inp.classList.add('correct'); }
         inp.addEventListener('input', function() {
             const val = this.value.trim().toLowerCase();
-            const correct = correctValue.toLowerCase();
             if (!val) { this.classList.remove('wrong'); return; }
-            if (val === correct) {
+            if (isAnswerMatch(val, correctValue)) {
                 this.classList.remove('wrong');
                 this.classList.add('correct');
                 this.disabled = true;
                 v[doneKey] = true;
                 playCorrectSound();
-                checkTableRow(v, idx);
-            } else if (!correct.startsWith(val)) {
+                if (isRowComplete(v)) {
+                    checkTableRow(v, idx);
+                } else {
+                    focusNextEditable(this);
+                }
+            } else if (!isAnswerPrefix(val, correctValue)) {
                 this.classList.add('wrong');
                 v.hadMistake = true;
             } else {
@@ -3524,7 +3642,11 @@
         else if (field === 'past') v.pastDone = true;
         else v.partDone = true;
         playCorrectSound();
-        checkTableRow(v, targetIdx);
+        if (isRowComplete(v)) {
+            checkTableRow(v, targetIdx);
+        } else {
+            focusNextEditable(targetInput);
+        }
         document.getElementById('tableResult').textContent = '💡 Linha ' + (targetIdx + 1) + ' — ' + field;
         document.getElementById('tableResult').style.color = '#60a5fa';
     }
@@ -3600,23 +3722,10 @@
 
         const field = fieldMap[target.id];
         target.value = conjVerb[field];
-        target.className = 'correct';
-        target.disabled = true;
-        playCorrectSound();
-        document.getElementById('conjResult').textContent = '💡 ' + labelMap[target.id] + ': ' + conjVerb[field];
-        document.getElementById('conjResult').style.color = '#60a5fa';
-
-        // Verifica se todos os 3 já estão preenchidos corretamente
-        const allFilled = ids.every(id => {
-            const el = document.getElementById(id);
-            return el.value.trim().toLowerCase() === conjVerb[fieldMap[id]].toLowerCase();
-        });
-
-        if (allFilled) {
-            checkConjugation();
-        } else {
-            const next = getTargetFieldInput(ids);
-            if (next) next.focus();
+        checkConjField(target, field);
+        if (!conjLocked) {
+            document.getElementById('conjResult').textContent = '💡 ' + labelMap[target.id] + ': ' + conjVerb[field];
+            document.getElementById('conjResult').style.color = '#60a5fa';
         }
     }
 
@@ -3638,8 +3747,8 @@
 
         const p = document.getElementById('boardPast');
         const pp = document.getElementById('boardParticiple');
-        if (p.value.trim().toLowerCase() === boardVerb.past.toLowerCase() &&
-            pp.value.trim().toLowerCase() === boardVerb.participle.toLowerCase()) {
+        if (isAnswerMatch(p.value, boardVerb.past) &&
+            isAnswerMatch(pp.value, boardVerb.participle)) {
             submitBoardAnswer();
         } else {
             const next = getTargetFieldInput(ids);
