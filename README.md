@@ -80,4 +80,7 @@ Se você estiver no computador, nem precisa usar o mouse o tempo todo:
 
 1. **Pela Internet:** Basta acessar o link no topo desta página.
 2. **Sem Internet (Offline):** Baixe os arquivos deste projeto para uma pasta no seu computador ou celular e dê dois cliques no arquivo **`index.html`** para abrir direto no navegador
-   
+
+<div align="center">
+  <sub>© 2026 <strong>Saraiva Company</strong> • Todos os direitos reservados</sub>
+</div>
