@@ -1,0 +1,2813 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🎮 Verbos em Inglês — 9 Jogos Interativos</title>
+    <script src="irregulares.js"></script>
+    <script src="regulares.js"></script>
+    <style>
+        :root {
+            --bg-main: #090b16;
+            --bg-panel: rgba(18, 22, 41, 0.78);
+            --bg-card: rgba(255, 255, 255, 0.045);
+            --bg-card-hover: rgba(255, 255, 255, 0.08);
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --border-strong: rgba(255, 255, 255, 0.16);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --accent: #f59e0b;
+            --accent-glow: rgba(245, 158, 11, 0.25);
+            --accent-gradient: linear-gradient(135deg, #f59e0b, #ea580c);
+        }
+
+        /* Aura / Tema dinâmico por jogo */
+        .app-shell[data-theme="hangman"]     { --accent: #f97316; --accent-glow: rgba(249, 115, 22, 0.24); --accent-gradient: linear-gradient(135deg, #f59e0b, #ea580c); }
+        .app-shell[data-theme="race"]        { --accent: #0ea5e9; --accent-glow: rgba(14, 165, 233, 0.24); --accent-gradient: linear-gradient(135deg, #3b82f6, #0ea5e9); }
+        .app-shell[data-theme="conjugation"] { --accent: #8b5cf6; --accent-glow: rgba(139, 92, 246, 0.25); --accent-gradient: linear-gradient(135deg, #8b5cf6, #6d28d9); }
+        .app-shell[data-theme="truefalse"]   { --accent: #ef4444; --accent-glow: rgba(239, 68, 68, 0.24);  --accent-gradient: linear-gradient(135deg, #ef4444, #dc2626); }
+        .app-shell[data-theme="board"]       { --accent: #10b981; --accent-glow: rgba(16, 185, 129, 0.24); --accent-gradient: linear-gradient(135deg, #10b981, #059669); }
+        .app-shell[data-theme="quiz"]        { --accent: #f59e0b; --accent-glow: rgba(245, 158, 11, 0.25); --accent-gradient: linear-gradient(135deg, #f59e0b, #d97706); }
+        .app-shell[data-theme="battle"]      { --accent: #ec4899; --accent-glow: rgba(236, 72, 153, 0.25); --accent-gradient: linear-gradient(135deg, #ec4899, #db2777); }
+        .app-shell[data-theme="target"]      { --accent: #14b8a6; --accent-glow: rgba(20, 184, 166, 0.24); --accent-gradient: linear-gradient(135deg, #14b8a6, #0d9488); }
+        .app-shell[data-theme="table"]       { --accent: #6366f1; --accent-glow: rgba(99, 102, 241, 0.25); --accent-gradient: linear-gradient(135deg, #8b5cf6, #4f46e5); }
+
+        * {
+            margin: 0; padding: 0; box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            min-height: 100vh;
+            background-color: var(--bg-main);
+            background-image:
+                radial-gradient(circle at 15% 15%, rgba(99, 102, 241, 0.14) 0%, transparent 42%),
+                radial-gradient(circle at 85% 80%, rgba(245, 158, 11, 0.12) 0%, transparent 45%),
+                radial-gradient(circle at 50% 50%, #0d1021 0%, #070912 100%);
+            color: var(--text-primary);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 20px 16px;
+        }
+
+        .app-shell {
+            width: 100%;
+            max-width: 1120px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            transition: all 0.35s ease;
+        }
+
+        /* ================= BARRA SUPERIOR COMPACTA ================= */
+        .topbar {
+            background: var(--bg-panel);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border-subtle);
+            border-radius: 24px;
+            padding: 14px 20px;
+            box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.65);
+        }
+
+        .topbar-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-logo {
+            width: 42px; height: 42px;
+            border-radius: 14px;
+            background: var(--accent-gradient);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 22px;
+            box-shadow: 0 6px 20px var(--accent-glow);
+            transition: all 0.35s ease;
+        }
+
+        .brand-text h1 {
+            font-size: 19px;
+            font-weight: 800;
+            letter-spacing: -0.4px;
+            background: linear-gradient(135deg, #ffffff 30%, #cbd5e1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .brand-text .subtitle {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 1px;
+        }
+
+        .controls-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .db-selector {
+            display: inline-flex;
+            background: rgba(0, 0, 0, 0.35);
+            padding: 4px;
+            border-radius: 999px;
+            border: 1px solid var(--border-subtle);
+            gap: 3px;
+        }
+
+        .db-btn {
+            padding: 7px 14px;
+            border: none;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: transparent;
+            color: var(--text-secondary);
+            white-space: nowrap;
+        }
+
+        .db-btn:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .db-btn.active {
+            background: var(--accent-gradient);
+            color: #fff;
+            box-shadow: 0 4px 14px var(--accent-glow);
+        }
+
+        .filter-select {
+            padding: 8px 14px;
+            border-radius: 999px;
+            background: rgba(0, 0, 0, 0.35);
+            color: #fff;
+            border: 1px solid var(--border-subtle);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+
+        .filter-select:hover { border-color: var(--border-strong); }
+        .filter-select option { background: #121629; color: #fff; }
+
+        .blocks-toggle-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 999px;
+            background: rgba(14, 165, 233, 0.12);
+            border: 1px solid rgba(14, 165, 233, 0.28);
+            color: #7dd3fc;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .blocks-toggle-btn:hover {
+            background: rgba(14, 165, 233, 0.22);
+            color: #fff;
+        }
+
+        .active-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 13px;
+            border-radius: 999px;
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            font-size: 12px;
+            color: #6ee7b7;
+            font-weight: 600;
+        }
+
+        .active-badge span { color: #fff; font-weight: 800; }
+
+        .db-status {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .db-status.error { color: #f87171; }
+
+        /* ================= GAVETA EXPANSÍVEL DE BLOCOS ================= */
+        .blocks-drawer {
+            display: none;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border-subtle);
+            animation: fadeSlide 0.25s ease;
+        }
+        .blocks-drawer.open { display: block; }
+
+        .page-selector {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            max-height: 155px;
+            overflow-y: auto;
+            padding: 2px 4px 6px 0;
+        }
+
+        .page-btn {
+            padding: 6px 12px;
+            border-radius: 10px;
+            font-size: 11.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-secondary);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .page-btn:hover {
+            background: rgba(255, 255, 255, 0.12);
+            color: #fff;
+            transform: translateY(-1px);
+        }
+
+        .page-btn.active {
+            background: rgba(255, 255, 255, 0.16);
+            color: #fff;
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .page-btn.all-active {
+            background: #f59e0b;
+            border-color: #f59e0b;
+            color: #0f172a;
+            font-weight: 700;
+        }
+
+        .page-btn.multi-active {
+            background: linear-gradient(135deg, #0ea5e9, #8b5cf6);
+            border-color: rgba(255, 255, 255, 0.3);
+            color: #fff;
+            box-shadow: 0 2px 10px rgba(14, 165, 233, 0.35);
+        }
+        .page-btn.multi-active::after {
+            content: ' ✓';
+            font-size: 10px;
+            opacity: 0.95;
+        }
+
+        .page-hint {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 6px;
+        }
+        .page-hint strong { color: #38bdf8; }
+
+        /* ================= WORKSPACE PRINCIPAL (SIDEBAR + PALCO) ================= */
+        .workspace {
+            display: grid;
+            grid-template-columns: 235px 1fr;
+            gap: 14px;
+            align-items: start;
+        }
+
+        /* MENU LATERAL DE JOGOS */
+        .sidebar-nav {
+            background: var(--bg-panel);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border-subtle);
+            border-radius: 24px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.65);
+        }
+
+        .sidebar-title {
+            font-size: 10.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.1px;
+            color: var(--text-muted);
+            padding: 4px 10px 6px 10px;
+        }
+
+        .menu-btn {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid transparent;
+            border-radius: 14px;
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            background: transparent;
+            color: var(--text-secondary);
+            text-align: left;
+        }
+
+        .menu-btn .m-icon {
+            width: 30px; height: 30px;
+            border-radius: 9px;
+            background: rgba(255, 255, 255, 0.05);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+            transition: all 0.2s ease;
+        }
+
+        .menu-btn .m-info {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.15;
+        }
+
+        .menu-btn .m-desc {
+            font-size: 10.5px;
+            font-weight: 400;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .menu-btn:hover {
+            background: rgba(255, 255, 255, 0.06);
+            color: #fff;
+            transform: translateX(3px);
+        }
+
+        .menu-btn.active {
+            background: rgba(255, 255, 255, 0.09);
+            color: #fff;
+            border-color: rgba(255, 255, 255, 0.14);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+        }
+
+        .menu-btn.active .m-desc { color: rgba(255, 255, 255, 0.75); }
+        .menu-btn[data-game="hangman"].active .m-icon     { background: #e67e22; box-shadow: 0 0 14px rgba(230,126,34,0.5); }
+        .menu-btn[data-game="race"].active .m-icon        { background: #0ea5e9; box-shadow: 0 0 14px rgba(14,165,233,0.5); }
+        .menu-btn[data-game="conjugation"].active .m-icon { background: #8b5cf6; box-shadow: 0 0 14px rgba(139,92,246,0.5); }
+        .menu-btn[data-game="truefalse"].active .m-icon   { background: #ef4444; box-shadow: 0 0 14px rgba(239,68,68,0.5); }
+        .menu-btn[data-game="board"].active .m-icon       { background: #10b981; box-shadow: 0 0 14px rgba(16,185,129,0.5); }
+        .menu-btn[data-game="quiz"].active .m-icon        { background: #f59e0b; box-shadow: 0 0 14px rgba(245,158,11,0.5); }
+        .menu-btn[data-game="battle"].active .m-icon      { background: #ec4899; box-shadow: 0 0 14px rgba(236,72,153,0.5); }
+        .menu-btn[data-game="target"].active .m-icon      { background: #14b8a6; box-shadow: 0 0 14px rgba(20,184,166,0.5); }
+        .menu-btn[data-game="table"].active .m-icon       { background: #6366f1; box-shadow: 0 0 14px rgba(99,102,241,0.5); }
+
+        /* PALCO PRINCIPAL DO JOGO */
+        .stage-panel {
+            background: var(--bg-panel);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border: 1px solid var(--border-subtle);
+            border-top: 3px solid var(--accent);
+            border-radius: 28px;
+            padding: 28px 26px;
+            min-height: 510px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            box-shadow:
+                0 25px 50px -15px rgba(0, 0, 0, 0.75),
+                0 0 60px -25px var(--accent-glow);
+            transition: border-color 0.35s ease, box-shadow 0.35s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-screen {
+            display: none;
+            animation: fadeSlide 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+            width: 100%;
+        }
+        .game-screen.active { display: block; }
+
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(10px) scale(0.99); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* HUD / PLACAR ESTILIZADO */
+        .race-stats, .conj-score, .tf-score, .board-info, .quiz-score, .battle-score, .target-score, .table-score {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            background: rgba(0, 0, 0, 0.32);
+            border: 1px solid var(--border-subtle);
+            padding: 8px 18px;
+            border-radius: 999px;
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+        }
+        .race-stats span, .conj-score span, .tf-score span, .board-info span,
+        .quiz-score span, .battle-score span, .target-score span, .table-score span {
+            font-weight: 800;
+            color: #fff;
+            font-size: 15px;
+        }
+
+        /* BOTÕES DE AÇÃO */
+        .btn-group {
+            text-align: center;
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .game-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 11px 22px;
+            font-size: 13.5px;
+            font-weight: 700;
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: #fff;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+        }
+        .game-btn:hover { transform: translateY(-2px); filter: brightness(1.06); }
+        .game-btn:active { transform: scale(0.96); }
+        .game-btn.orange    { background: linear-gradient(135deg, #f59e0b, #ea580c); }
+        .game-btn.blue      { background: linear-gradient(135deg, #3b82f6, #0ea5e9); }
+        .game-btn.green     { background: linear-gradient(135deg, #10b981, #059669); }
+        .game-btn.red       { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14); color: #e2e8f0; }
+        .game-btn.red:hover { background: rgba(239, 68, 68, 0.22); border-color: rgba(239, 68, 68, 0.45); color: #fff; }
+        .game-btn.purple    { background: linear-gradient(135deg, #8b5cf6, #6d28d9); }
+        .game-btn.yellow    { background: linear-gradient(135deg, #f59e0b, #d97706); }
+        .game-btn.pink      { background: linear-gradient(135deg, #ec4899, #db2777); }
+        .game-btn.teal      { background: linear-gradient(135deg, #14b8a6, #0d9488); }
+        .game-btn.table-btn { background: linear-gradient(135deg, #8b5cf6, #4f46e5); }
+
+        .shortcut-hint {
+            font-size: 10.5px;
+            color: rgba(255, 255, 255, 0.7);
+            background: rgba(0, 0, 0, 0.35);
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-weight: 600;
+        }
+
+        /* ================= TIPOGRAFIA & PALAVRAS ================= */
+        .race-display, .conj-display, .tf-display, .board-display, .quiz-display, .battle-display, .target-display {
+            text-align: center;
+        }
+
+        .race-word, .conj-word, .tf-word, .board-word, .quiz-word, .battle-word, .target-word {
+            font-size: 40px;
+            font-weight: 800;
+            color: #fff;
+            margin: 6px 0 6px 0;
+            letter-spacing: -0.5px;
+            text-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+            word-break: break-word;
+        }
+
+        .race-translation, .conj-hint, .tf-hint, .quiz-hint, .battle-hint, .target-hint {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin: 4px 0;
+            font-weight: 500;
+        }
+
+        .verb-translation {
+            font-size: 15px;
+            color: #e2e8f0;
+            margin: 4px 0 12px 0;
+            font-weight: 500;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border-subtle);
+            padding: 6px 18px;
+            border-radius: 999px;
+            display: inline-block;
+        }
+
+        /* ================= INPUTS MODERNOS ================= */
+        .race-input, .conj-input, .battle-input {
+            display: flex;
+            gap: 14px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 16px 0;
+        }
+
+        .race-input-group, .conj-input-group, .battle-input-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1 0 150px;
+            max-width: 215px;
+        }
+
+        .race-input-group label, .conj-input-group label, .battle-input-group label {
+            font-weight: 700;
+            font-size: 12.5px;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+            letter-spacing: 0.4px;
+        }
+
+        .race-input-group input, .conj-input-group input, .battle-input-group input {
+            padding: 13px 16px;
+            font-size: 17px;
+            font-weight: 600;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            width: 100%;
+            text-align: center;
+            background: rgba(9, 11, 22, 0.65);
+            color: #fff;
+            transition: all 0.2s ease;
+        }
+
+        .race-input-group input:focus, .conj-input-group input:focus, .battle-input-group input:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: rgba(9, 11, 22, 0.9);
+            box-shadow: 0 0 0 4px var(--accent-glow);
+        }
+
+        .race-input-group input.correct, .conj-input-group input.correct, .battle-input-group input.correct {
+            border-color: #10b981;
+            background: rgba(16, 185, 129, 0.15);
+            color: #6ee7b7;
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.15);
+        }
+
+        .race-input-group input.wrong, .conj-input-group input.wrong, .battle-input-group input.wrong {
+            border-color: #ef4444;
+            background: rgba(239, 68, 68, 0.15);
+            animation: shake 0.3s ease;
+        }
+
+        @keyframes shake {
+            0%,100% { transform: translateX(0); }
+            20% { transform: translateX(-7px); }
+            40% { transform: translateX(7px); }
+            60% { transform: translateX(-4px); }
+            80% { transform: translateX(4px); }
+        }
+
+        .race-result, .conj-result, .tf-result, .board-result, .quiz-result, .battle-result, .target-result, .table-result {
+            font-size: 17px;
+            font-weight: 700;
+            margin: 12px 0 4px 0;
+            min-height: 28px;
+            color: var(--text-primary);
+            text-align: center;
+        }
+
+        /* ================= FORCA ================= */
+        .hangman-display {
+            font-size: 68px;
+            text-align: center;
+            margin: 0 0 6px 0;
+            line-height: 1.15;
+            filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.4));
+        }
+        .hint-text {
+            text-align: center;
+            font-size: 16px;
+            color: var(--text-secondary);
+            margin: 6px 0;
+        }
+        .hint-text strong { color: #fbbf24; font-weight: 700; }
+        .word-display {
+            text-align: center;
+            font-size: 38px;
+            letter-spacing: 12px;
+            font-weight: 800;
+            color: #fff;
+            margin: 14px 0;
+            font-family: 'Courier New', monospace;
+            text-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+        }
+        .status-text {
+            text-align: center;
+            font-size: 15px;
+            font-weight: 700;
+            margin: 8px 0;
+            color: var(--text-secondary);
+        }
+        .letters-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 7px;
+            margin: 14px auto;
+            max-width: 540px;
+        }
+        .letter-btn {
+            width: 42px; height: 42px;
+            font-size: 15px; font-weight: 700;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.06);
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .letter-btn:hover:not(.used) {
+            background: rgba(255, 255, 255, 0.16);
+            transform: translateY(-2px);
+            border-color: rgba(255, 255, 255, 0.25);
+        }
+        .letter-btn.used { opacity: 0.28; cursor: not-allowed; transform: scale(0.92); }
+        .letter-btn.correct { background: #10b981; border-color: #34d399; color: #fff; opacity: 1; }
+        .letter-btn.wrong { background: #ef4444; border-color: #f87171; color: #fff; }
+
+        /* ================= TABULEIRO ================= */
+        .board-track {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin: 18px 0 8px 0;
+            padding: 16px 14px;
+            background: rgba(9, 11, 22, 0.55);
+            border-radius: 22px;
+            border: 1px solid var(--border-subtle);
+        }
+        .board-cell {
+            width: 40px; height: 40px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.04);
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 700; font-size: 13px;
+            color: var(--text-muted);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .board-cell.current {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #fff;
+            border-color: #34d399;
+            transform: scale(1.16);
+            box-shadow: 0 0 24px rgba(16, 185, 129, 0.45);
+        }
+        .board-cell.finished { background: #fbbf24; color: #0f172a; border-color: #fde047; }
+        .board-cell.reached { background: rgba(16, 185, 129, 0.16); border-color: rgba(16, 185, 129, 0.3); color: #6ee7b7; }
+
+        /* ================= QUIZ ================= */
+        .quiz-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            max-width: 480px;
+            margin: 16px auto;
+        }
+        .quiz-option {
+            padding: 15px 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.09);
+            border-radius: 16px;
+            color: #fff;
+            font-size: 17px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+            position: relative;
+        }
+        .quiz-option:hover:not(.disabled) {
+            background: rgba(255, 255, 255, 0.11);
+            border-color: rgba(255, 255, 255, 0.22);
+            transform: translateY(-2px);
+        }
+        .quiz-option.correct { background: #10b981; border-color: #34d399; box-shadow: 0 0 25px rgba(16, 185, 129, 0.3); }
+        .quiz-option.wrong { background: #ef4444; border-color: #f87171; box-shadow: 0 0 25px rgba(239, 68, 68, 0.3); }
+        .quiz-option.disabled { cursor: not-allowed; opacity: 0.65; }
+        .quiz-option.focused {
+            outline: 2px solid #fbbf24;
+            outline-offset: 2px;
+            transform: scale(1.03);
+            box-shadow: 0 0 24px rgba(251, 191, 36, 0.3);
+        }
+        .quiz-option.focused::before {
+            content: '▶';
+            position: absolute; left: 10px; top: 50%;
+            transform: translateY(-50%);
+            color: #fbbf24; font-size: 11px;
+        }
+        .quiz-kbd-hint { font-size: 11px; color: var(--text-muted); text-align: center; margin-top: 8px; }
+        .quiz-step { font-size: 14px; color: #fbbf24; font-weight: 700; margin: 4px 0; }
+        .quiz-progress {
+            width: 100%; max-width: 480px; height: 6px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 999px;
+            margin: 10px auto;
+            overflow: hidden;
+        }
+        .quiz-progress-bar {
+            height: 100%; width: 0%;
+            background: linear-gradient(90deg, #f59e0b, #ef4444);
+            border-radius: 999px;
+            transition: width 0.4s ease;
+        }
+
+        /* ================= VERDADEIRO OU FALSO ================= */
+        .tf-card {
+            display: inline-block;
+            padding: 22px 44px;
+            margin: 10px 0;
+            background: rgba(9, 11, 22, 0.6);
+            border-radius: 24px;
+            border: 2px solid var(--border-subtle);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+            transition: all 0.25s ease;
+            min-width: 290px;
+        }
+        .tf-card.correct-answer { border-color: #10b981; background: rgba(16, 185, 129, 0.14); }
+        .tf-card.wrong-answer   { border-color: #ef4444; background: rgba(239, 68, 68, 0.14); }
+        .tf-card.flash-correct  { animation: tfFlash 0.45s ease; }
+        @keyframes tfFlash {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+            100% { transform: scale(1); }
+        }
+        .tf-present, .tf-past, .tf-participle {
+            font-size: 30px; font-weight: 800; padding: 3px 0; word-break: break-word;
+        }
+        .tf-present { color: #34d399; }
+        .tf-past { color: #38bdf8; }
+        .tf-participle { color: #fbbf24; }
+        .tf-arrow { font-size: 16px; color: var(--text-muted); margin: 1px 0; }
+        .tf-translation { font-size: 15px; color: var(--text-secondary); margin: 6px 0; font-style: italic; }
+        .tf-actions { display: flex; gap: 14px; justify-content: center; margin: 16px 0 8px 0; flex-wrap: wrap; }
+        .tf-btn {
+            display: flex; flex-direction: column; align-items: center; gap: 3px;
+            padding: 14px 30px; border: none; border-radius: 18px;
+            font-size: 15px; font-weight: 800; cursor: pointer;
+            transition: all 0.2s ease; color: #fff;
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3);
+            min-width: 165px; user-select: none;
+        }
+        .tf-btn:active { transform: scale(0.95); }
+        .tf-btn-true { background: linear-gradient(135deg, #10b981, #059669); }
+        .tf-btn-true:hover:not(:disabled) { box-shadow: 0 10px 26px rgba(16, 185, 129, 0.4); transform: translateY(-2px); }
+        .tf-btn-false { background: linear-gradient(135deg, #ef4444, #dc2626); }
+        .tf-btn-false:hover:not(:disabled) { box-shadow: 0 10px 26px rgba(239, 68, 68, 0.4); transform: translateY(-2px); }
+        .tf-btn-icon { font-size: 24px; line-height: 1; }
+        .tf-btn-label { font-size: 13px; letter-spacing: 0.8px; }
+        .tf-btn-key { font-size: 10px; opacity: 0.7; font-weight: 600; }
+        .tf-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none !important; }
+        .tf-kbd-hint { font-size: 11px; color: var(--text-muted); text-align: center; margin-top: 4px; }
+
+        /* ================= BATALHA ================= */
+        .battle-vs { display: flex; justify-content: center; align-items: center; gap: 18px; margin: 8px 0; }
+        .battle-player, .battle-cpu {
+            flex: 1; max-width: 155px; padding: 12px;
+            border-radius: 18px;
+            background: rgba(9, 11, 22, 0.55);
+            border: 1px solid var(--border-subtle);
+        }
+        .battle-player .battle-label { color: #4ade80; font-weight: 800; font-size: 13px; }
+        .battle-cpu .battle-label { color: #f87171; font-weight: 800; font-size: 13px; }
+        .battle-score-num { font-size: 32px; font-weight: 800; color: #fff; margin-top: 2px; }
+        .battle-vs-icon { font-size: 26px; font-weight: 800; color: var(--text-muted); }
+        .battle-cpu-thinking {
+            width: 100%; max-width: 440px; height: 6px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 999px;
+            margin: 10px auto;
+            overflow: hidden;
+        }
+        .battle-cpu-bar {
+            height: 100%; width: 0%;
+            background: linear-gradient(90deg, #f87171, #ef4444);
+            border-radius: 999px;
+            transition: width 0.1s linear;
+        }
+        .battle-status { font-size: 14px; font-weight: 700; color: #fbbf24; margin: 4px 0; }
+
+        /* ================= ALVO ================= */
+        .target-timer { font-size: 28px; font-weight: 800; color: #fbbf24; margin: 4px 0; }
+        .target-stage { font-size: 14px; color: #2dd4bf; font-weight: 700; margin: 4px 0; }
+        .target-arena {
+            position: relative; min-height: 190px;
+            background: rgba(9, 11, 22, 0.55);
+            border-radius: 24px;
+            padding: 20px;
+            margin: 12px 0;
+            border: 1px solid var(--border-subtle);
+            display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 16px;
+        }
+        .target-alvo {
+            position: relative; padding: 15px 24px;
+            background: rgba(255, 255, 255, 0.07);
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            border-radius: 999px;
+            font-size: 18px; font-weight: 700; color: #fff;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            animation: flutuar 2s ease-in-out infinite alternate;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+            user-select: none;
+        }
+        .target-alvo:hover:not(.disabled) {
+            transform: scale(1.06);
+            background: rgba(20, 184, 166, 0.22);
+            border-color: #2dd4bf;
+        }
+        .target-alvo.correct { background: #10b981 !important; border-color: #34d399 !important; animation: explode 0.4s ease forwards; }
+        .target-alvo.wrong   { background: #ef4444 !important; border-color: #f87171 !important; animation: shake 0.4s ease; }
+        .target-alvo.disabled { cursor: not-allowed; opacity: 0.5; pointer-events: none; }
+        @keyframes flutuar { 0% { transform: translateY(-5px); } 100% { transform: translateY(5px); } }
+        @keyframes explode {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.35); opacity: 0.8; }
+            100% { transform: scale(0); opacity: 0; }
+        }
+
+        /* ================= TABELA ================= */
+        .table-display { text-align: center; }
+        .table-container {
+            max-height: 380px;
+            overflow-y: auto;
+            border-radius: 18px;
+            background: rgba(9, 11, 22, 0.6);
+            padding: 6px;
+            border: 1px solid var(--border-subtle);
+            text-align: left;
+        }
+        .verb-table { width: 100%; border-collapse: collapse; color: #fff; font-size: 14px; }
+        .verb-table th {
+            padding: 11px 10px;
+            text-align: left;
+            font-weight: 700;
+            color: var(--text-secondary);
+            border-bottom: 1px solid var(--border-subtle);
+            font-size: 11.5px;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            position: sticky;
+            top: 0;
+            background: #111528;
+            z-index: 2;
+        }
+        .verb-table td {
+            padding: 8px 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            vertical-align: middle;
+        }
+        .verb-table tr:hover td { background: rgba(255, 255, 255, 0.02); }
+        .verb-table tr:last-child td { border-bottom: none; }
+        .verb-table .verb-cell { font-weight: 700; color: #f1f5f9; }
+        .verb-table .translation-input {
+            width: 100%;
+            padding: 8px 12px;
+            font-size: 14px;
+            font-weight: 600;
+            border: 1.5px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.35);
+            color: #fff;
+            transition: all 0.2s ease;
+            min-width: 85px;
+        }
+        .verb-table .translation-input:focus {
+            outline: none;
+            border-color: #8b5cf6;
+            background: rgba(0, 0, 0, 0.55);
+        }
+        .verb-table .translation-input.correct {
+            border-color: #10b981;
+            background: rgba(16, 185, 129, 0.14);
+            color: #6ee7b7;
+        }
+        .verb-table .translation-input.wrong {
+            border-color: #ef4444;
+            background: rgba(239, 68, 68, 0.14);
+            animation: shake 0.3s ease;
+        }
+        .verb-table .translation-input:disabled { opacity: 0.85; cursor: default; }
+        .verb-table .translation-input.input-locked {
+            opacity: 0.35; cursor: not-allowed;
+            background: rgba(255, 255, 255, 0.02);
+            border-color: rgba(255, 255, 255, 0.06);
+            border-style: dashed;
+        }
+        .table-progress-bar {
+            width: 100%; height: 6px;
+            background: rgba(255, 255, 255, 0.07);
+            border-radius: 999px;
+            margin: 6px 0;
+            overflow: hidden;
+        }
+        .table-progress-fill {
+            height: 100%; width: 0%;
+            background: linear-gradient(90deg, #8b5cf6, #4f46e5);
+            border-radius: 999px;
+            transition: width 0.4s ease;
+        }
+        .table-stats {
+            display: flex; justify-content: center; gap: 20px;
+            font-size: 13px; color: var(--text-secondary); margin: 4px 0 10px 0;
+        }
+        .table-stats span { font-weight: 700; color: #fff; }
+        .table-options { display: none; text-align: center; margin: 6px 0 10px 0; }
+        .table-options.visible { display: block; }
+        .table-options label {
+            display: inline-flex; align-items: center; gap: 8px;
+            cursor: pointer; font-size: 12.5px; font-weight: 600;
+            color: #ddd6fe;
+            background: rgba(139, 92, 246, 0.15);
+            padding: 7px 16px; border-radius: 999px;
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            transition: all 0.2s ease; user-select: none;
+        }
+        .table-options label:hover { background: rgba(139, 92, 246, 0.25); }
+        .table-options input[type="checkbox"] { width: 15px; height: 15px; cursor: pointer; accent-color: #8b5cf6; }
+
+        /* ================= RESPONSIVIDADE (TABLET & CELULAR) ================= */
+        @media (max-width: 860px) {
+            .workspace {
+                grid-template-columns: 1fr;
+            }
+            .sidebar-nav {
+                flex-direction: row;
+                overflow-x: auto;
+                padding: 8px;
+                border-radius: 20px;
+                gap: 6px;
+            }
+            .sidebar-title { display: none; }
+            .menu-btn {
+                width: auto;
+                flex: 0 0 auto;
+                padding: 8px 12px;
+                border-radius: 12px;
+            }
+            .menu-btn .m-desc { display: none; }
+            .menu-btn:hover { transform: translateY(-2px); }
+            .stage-panel { min-height: auto; padding: 22px 16px; }
+        }
+
+        @media (max-width: 600px) {
+            body { padding: 10px; }
+            .topbar { padding: 12px 14px; border-radius: 20px; }
+            .brand-logo { width: 36px; height: 36px; font-size: 18px; }
+            .brand-text h1 { font-size: 16px; }
+            .db-btn { padding: 6px 10px; font-size: 11px; }
+            .race-word, .conj-word, .tf-word, .board-word, .quiz-word, .battle-word, .target-word { font-size: 30px; }
+            .word-display { font-size: 26px; letter-spacing: 8px; }
+            .letter-btn { width: 35px; height: 35px; font-size: 14px; }
+            .board-cell { width: 34px; height: 34px; font-size: 11px; }
+            .tf-card { padding: 18px 24px; min-width: 230px; }
+            .tf-present, .tf-past, .tf-participle { font-size: 24px; }
+            .tf-btn { padding: 12px 18px; min-width: 125px; }
+            .table-container { max-height: 290px; }
+        }
+
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-radius: 999px; }
+    </style>
+</head>
+<body>
+
+<div class="app-shell" id="appShell" data-theme="hangman">
+
+    <!-- BARRA SUPERIOR COMPACTA -->
+    <header class="topbar">
+        <div class="topbar-row">
+            <div class="brand">
+                <div class="brand-logo">🎮</div>
+                <div class="brand-text">
+                    <h1>Verbos em Inglês</h1>
+                    <p class="subtitle">Treino interativo • PT ↔ EN</p>
+                </div>
+            </div>
+
+            <div class="controls-bar">
+                <div class="db-selector" id="dbSelector">
+                    <button class="db-btn active" data-db="irregular" onclick="selectDatabase('irregular')">🔥 Irregulares (<span id="countIrregular">0</span>)</button>
+                    <button class="db-btn" data-db="regular" onclick="selectDatabase('regular')">📘 Regulares (<span id="countRegular">0</span>)</button>
+                    <button class="db-btn" data-db="all" onclick="selectDatabase('all')">🌐 Todos (<span id="countAllDb">0</span>)</button>
+                </div>
+
+                <select id="dirFilter" class="filter-select" title="Direção do estudo">
+                    <option value="en2pt">🇬🇧→🇧🇷 Inglês → Português</option>
+                    <option value="pt2en">🇧🇷→🇬🇧 Português → Inglês</option>
+                </select>
+
+                <button type="button" class="blocks-toggle-btn" onclick="toggleBlocksDrawer()" title="Filtrar por blocos de 10 verbos">
+                    🧩 <span id="blocksSummaryText">Todos</span> <span id="drawerArrow">▾</span>
+                </button>
+
+                <div class="active-badge" title="Total de verbos ativos na rodada atual">
+                    🎯 <span id="countDisplay">0</span> ativos
+                </div>
+            </div>
+        </div>
+
+        <div id="dbStatus" class="db-status"></div>
+
+        <!-- GAVETA DE BLOCOS (RECOLHÍVEL PARA MANTER O PALCO LIMPO) -->
+        <div class="blocks-drawer" id="blocksDrawer">
+            <div class="page-selector" id="pageSelector"></div>
+            <div class="page-hint" id="pageHint">💡 Clique em <strong>vários blocos</strong> para combiná-los • <strong>Todos</strong> inclui toda a lista</div>
+        </div>
+    </header>
+
+    <!-- ÁREA PRINCIPAL: MENU LATERAL + PALCO DO JOGO -->
+    <main class="workspace">
+
+        <!-- MENU LATERAL DOS 9 JOGOS -->
+        <nav class="sidebar-nav" aria-label="Modos de Jogo">
+            <div class="sidebar-title">Modos de Jogo</div>
+
+            <button class="menu-btn active" data-game="hangman">
+                <span class="m-icon">🪢</span>
+                <span class="m-info">Forca<span class="m-desc">Descubra letra por letra</span></span>
+            </button>
+
+            <button class="menu-btn" data-game="race">
+                <span class="m-icon">🏃</span>
+                <span class="m-info">Corrida<span class="m-desc">Contra o cronômetro</span></span>
+            </button>
+
+            <button class="menu-btn" data-game="conjugation">
+                <span class="m-icon">📝</span>
+                <span class="m-info">Conjugação<span class="m-desc">As 3 formas em inglês</span></span>
+            </button>
+
+            <button class="menu-btn" data-game="truefalse">
+                <span class="m-icon">✅</span>
+                <span class="m-info">V ou F<span class="m-desc">Certo ou pegadinha?</span></span>
+            </button>
+
+            <button class="menu-btn" data-game="board">
+                <span class="m-icon">🎲</span>
+                <span class="m-info">Tabuleiro<span class="m-desc">Trilha de 20 casas</span></span>
+            </button>
+
+            <button class="menu-btn" data-game="quiz">
+                <span class="m-icon">⚡</span>
+                <span class="m-info">Quiz<span class="m-desc">Múltipla escolha</span></span>
+            </button>
+
+            <button class="menu-btn" data-game="battle">
+                <span class="m-icon">🥊</span>
+                <span class="m-info">Batalha<span class="m-desc">Duelo contra a CPU</span></span>
+            </button>
+
+            <button class="menu-btn" data-game="target">
+                <span class="m-icon">🎯</span>
+                <span class="m-info">Alvo<span class="m-desc">Acerte antes do tempo</span></span>
+            </button>
+
+            <button class="menu-btn" data-game="table">
+                <span class="m-icon">📊</span>
+                <span class="m-info">Tabela<span class="m-desc">Revisão completa</span></span>
+            </button>
+        </nav>
+
+        <!-- PALCO DO JOGO ATIVO -->
+        <section class="stage-panel">
+
+            <!-- FORCA -->
+            <div class="game-screen active" id="game-hangman">
+                <div class="hangman-display" id="hangmanEmoji">😊</div>
+                <div class="hint-text" id="hangmanHintLabel">🔎 Dica: <strong id="hintWord">—</strong></div>
+                <div class="word-display" id="wordDisplay">_ _ _</div>
+                <div class="status-text" id="statusText">Erros: 0 / 6</div>
+                <div class="letters-grid" id="lettersGrid"></div>
+                <div class="btn-group">
+                    <button class="game-btn orange" onclick="startHangman()">🔄 Nova Palavra</button>
+                    <button class="game-btn red" onclick="showHangmanAnswer()">💡 Resposta <span class="shortcut-hint">Espaço</span></button>
+                </div>
+            </div>
+
+            <!-- CORRIDA -->
+            <div class="game-screen" id="game-race">
+                <div class="race-display">
+                    <div class="race-stats">⏱️ Tempo: <span id="raceTimer">0</span>s &nbsp;•&nbsp; ✅ Acertos: <span id="raceHits">0</span></div>
+                    <div class="race-translation" id="racePromptLabel">📖 Verbo no presente:</div>
+                    <div class="race-word" id="raceWord">—</div>
+                    <div class="verb-translation" id="raceTranslation">—</div>
+                    <div class="race-input">
+                        <div class="race-input-group"><label>🟡 Passado</label><input type="text" id="racePast" placeholder="Ex: went" autocomplete="off"></div>
+                        <div class="race-input-group"><label>🔴 Particípio</label><input type="text" id="raceParticiple" placeholder="Ex: gone" autocomplete="off"></div>
+                    </div>
+                    <div class="race-result" id="raceResult"></div>
+                    <div class="btn-group">
+                        <button class="game-btn blue" onclick="startRace()">🔄 Nova Rodada</button>
+                        <button class="game-btn red" onclick="showRaceAnswer()">💡 Resposta <span class="shortcut-hint">Espaço</span></button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CONJUGAÇÃO -->
+            <div class="game-screen" id="game-conjugation">
+                <div class="conj-display">
+                    <div class="conj-score">🏆 Acertos: <span id="conjHits">0</span></div>
+                    <div class="conj-hint" id="conjPromptLabel">📖 Tradução:</div>
+                    <div class="conj-word" id="conjWord">—</div>
+                    <div class="verb-translation" id="conjTranslation">—</div>
+                    <div class="conj-input">
+                        <div class="conj-input-group"><label>🔵 Presente</label><input type="text" id="conjPresent" placeholder="ex: go" autocomplete="off"></div>
+                        <div class="conj-input-group"><label>🟡 Passado</label><input type="text" id="conjPast" placeholder="ex: went" autocomplete="off"></div>
+                        <div class="conj-input-group"><label>🔴 Particípio</label><input type="text" id="conjParticiple" placeholder="ex: gone" autocomplete="off"></div>
+                    </div>
+                    <div class="race-result" id="conjResult"></div>
+                    <div class="btn-group">
+                        <button class="game-btn purple" onclick="startConjugation()">🔄 Novo Verbo</button>
+                        <button class="game-btn red" onclick="showConjAnswer()">💡 Resposta <span class="shortcut-hint">Espaço</span></button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VERDADEIRO OU FALSO -->
+            <div class="game-screen" id="game-truefalse">
+                <div class="tf-display">
+                    <div class="tf-score">🏆 Acertos: <span id="tfHits">0</span> &nbsp;•&nbsp; ❌ Erros: <span id="tfMisses">0</span> &nbsp;•&nbsp; 🔥 Streak: <span id="tfStreak">0</span></div>
+                    <div class="tf-hint" id="tfHint">Esta conjugação está correta?</div>
+                    <div class="tf-card" id="tfCard">
+                        <div class="tf-present" id="tfPresent">—</div>
+                        <div class="tf-arrow">↓</div>
+                        <div class="tf-past" id="tfPast">—</div>
+                        <div class="tf-arrow">↓</div>
+                        <div class="tf-participle" id="tfParticiple">—</div>
+                    </div>
+                    <div class="tf-translation" id="tfTranslation"></div>
+                    <div class="tf-actions">
+                        <button class="tf-btn tf-btn-true" id="tfBtnTrue" onclick="answerTrueFalse(true)">
+                            <span class="tf-btn-icon">✓</span>
+                            <span class="tf-btn-label">VERDADEIRO</span>
+                            <span class="tf-btn-key">Seta ←</span>
+                        </button>
+                        <button class="tf-btn tf-btn-false" id="tfBtnFalse" onclick="answerTrueFalse(false)">
+                            <span class="tf-btn-icon">✗</span>
+                            <span class="tf-btn-label">FALSO</span>
+                            <span class="tf-btn-key">Seta →</span>
+                        </button>
+                    </div>
+                    <div class="tf-result" id="tfResult"></div>
+                    <div class="tf-kbd-hint">⌨️ Setas ← → para responder • Espaço para revelar</div>
+                    <div class="btn-group">
+                        <button class="game-btn yellow" onclick="startTrueFalse()">🔄 Novo Jogo</button>
+                        <button class="game-btn red" onclick="showTrueFalseAnswer()">💡 Resposta <span class="shortcut-hint">Espaço</span></button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TABULEIRO -->
+            <div class="game-screen" id="game-board">
+                <div class="board-display">
+                    <div class="board-info">📌 Posição: <span id="boardPos">0</span> / <span id="boardMax">20</span></div>
+                    <div class="board-word" id="boardWord">—</div>
+                    <div class="verb-translation" id="boardTranslation">—</div>
+                    <div class="race-translation" id="boardPromptLabel">📖 Digite o passado e particípio (Enter para verificar)</div>
+                    <div class="race-input">
+                        <div class="race-input-group"><label>🟡 Passado</label><input type="text" id="boardPast" placeholder="ex: went" autocomplete="off"></div>
+                        <div class="race-input-group"><label>🔴 Particípio</label><input type="text" id="boardParticiple" placeholder="ex: gone" autocomplete="off"></div>
+                    </div>
+                    <div class="race-result" id="boardResult"></div>
+                    <div class="board-track" id="boardTrack"></div>
+                    <div class="btn-group">
+                        <button class="game-btn green" onclick="startBoard()">🔄 Novo Jogo</button>
+                        <button class="game-btn red" onclick="showBoardAnswer()">💡 Resposta <span class="shortcut-hint">Espaço</span></button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- QUIZ -->
+            <div class="game-screen" id="game-quiz">
+                <div class="quiz-display">
+                    <div class="quiz-score">🏆 Pontos: <span id="quizPoints">0</span> &nbsp;•&nbsp; ⚡ Streak: <span id="quizStreak">0</span></div>
+                    <div class="quiz-progress"><div class="quiz-progress-bar" id="quizProgressBar"></div></div>
+                    <div class="quiz-hint" id="quizHint">Selecione a forma correta</div>
+                    <div class="quiz-word" id="quizWord">—</div>
+                    <div class="verb-translation" id="quizTranslation">—</div>
+                    <div class="quiz-step" id="quizStep">1/2</div>
+                    <div class="quiz-options" id="quizOptions"></div>
+                    <div class="quiz-kbd-hint">⌨️ Setas ⬅️➡️⬆️⬇️ para navegar • Enter para escolher</div>
+                    <div class="quiz-result" id="quizResult"></div>
+                    <div class="btn-group">
+                        <button class="game-btn yellow" onclick="startQuiz()">🔄 Novo Quiz</button>
+                        <button class="game-btn red" onclick="showQuizAnswer()">💡 Resposta <span class="shortcut-hint">Espaço</span></button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BATALHA -->
+            <div class="game-screen" id="game-battle">
+                <div class="battle-display">
+                    <div class="battle-score">🥊 Batalha: primeiro a 10 pontos</div>
+                    <div class="battle-vs">
+                        <div class="battle-player"><div class="battle-label">🧑 Você</div><div class="battle-score-num" id="battlePlayerScoreDisplay">0</div></div>
+                        <div class="battle-vs-icon">⚡</div>
+                        <div class="battle-cpu"><div class="battle-label">🤖 CPU</div><div class="battle-score-num" id="battleCpuScoreDisplay">0</div></div>
+                    </div>
+                    <div class="battle-status" id="battleStatus">🤖 CPU está pensando...</div>
+                    <div class="battle-cpu-thinking"><div class="battle-cpu-bar" id="battleCpuBar"></div></div>
+                    <div class="race-translation" id="battlePromptLabel">📖 Verbo no presente:</div>
+                    <div class="battle-word" id="battleWord">—</div>
+                    <div class="verb-translation" id="battleTranslation">—</div>
+                    <div class="battle-input">
+                        <div class="battle-input-group"><label>🟡 Passado</label><input type="text" id="battlePast" placeholder="ex: went" autocomplete="off"></div>
+                        <div class="battle-input-group"><label>🔴 Particípio</label><input type="text" id="battleParticiple" placeholder="ex: gone" autocomplete="off"></div>
+                    </div>
+                    <div class="battle-result" id="battleResult"></div>
+                    <div class="btn-group">
+                        <button class="game-btn pink" onclick="startBattle()">🔄 Nova Batalha</button>
+                        <button class="game-btn red" onclick="showBattleAnswer()">💡 Resposta <span class="shortcut-hint">Espaço</span></button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ALVO -->
+            <div class="game-screen" id="game-target">
+                <div class="target-display">
+                    <div class="target-score">🎯 Pontos: <span id="targetPoints">0</span> &nbsp;•&nbsp; ⏱️ <span id="targetTimerDisplay">8</span>s</div>
+                    <div class="target-stage" id="targetStage">Clique na opção correta</div>
+                    <div class="target-word" id="targetWord">—</div>
+                    <div class="verb-translation" id="targetTranslation">—</div>
+                    <div class="target-arena" id="targetArena"></div>
+                    <div class="target-result" id="targetResult"></div>
+                    <div class="btn-group">
+                        <button class="game-btn teal" onclick="startTarget()">🔄 Novo Jogo</button>
+                        <button class="game-btn red" onclick="showTargetAnswer()">💡 Resposta <span class="shortcut-hint">Espaço</span></button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TABELA -->
+            <div class="game-screen" id="game-table">
+                <div class="table-display">
+                    <div class="table-score">📊 Progresso: <span id="tableDone">0</span> / <span id="tableTotal">0</span></div>
+                    <div class="table-progress-bar"><div class="table-progress-fill" id="tableProgressFill"></div></div>
+                    <div class="table-stats">
+                        <span>🎯 <span id="tableDoneStats">0</span> / <span id="tableTotalStats">0</span></span>
+                        <span>📄 Blocos: <span id="tablePageInfo">—</span></span>
+                    </div>
+                    <div class="table-options" id="tableOptions">
+                        <label>
+                            <input type="checkbox" id="includePastParticipleCheck">
+                            <span>⚙️ Incluir também Passado e Particípio</span>
+                        </label>
+                    </div>
+                    <div class="table-container">
+                        <table class="verb-table" id="verbTable">
+                            <thead>
+                                <tr>
+                                    <th style="width:34px;">#</th>
+                                    <th id="thCol2">Presente</th>
+                                    <th id="thCol3">Passado</th>
+                                    <th id="thCol4">Particípio</th>
+                                    <th id="thCol5" style="min-width:140px;">Tradução</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tableBody"></tbody>
+                        </table>
+                    </div>
+                    <div class="table-result" id="tableResult"></div>
+                    <div style="font-size:11px;color:var(--text-muted);text-align:center;margin-top:6px;">⌨️ Espaço revela a resposta do campo atual</div>
+                    <div class="btn-group">
+                        <button class="game-btn table-btn" onclick="startTable()">🔄 Resetar</button>
+                        <button class="game-btn red" onclick="showTableAnswer()">💡 Mostrar todas</button>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+    </main>
+</div>
+
+<script>
+
+    // ============================================================
+    // 🔊 ÁUDIO
+    // ============================================================
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+    function ensureAudioContext() {
+        if (!audioCtx) audioCtx = new AudioCtx();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        return audioCtx;
+    }
+    function playCorrectSound() {
+        try {
+            const ctx = ensureAudioContext();
+            [523, 659, 784].forEach((freq, i) => {
+                setTimeout(() => {
+                    const osc = ctx.createOscillator(), gain = ctx.createGain();
+                    osc.type = 'sine'; osc.frequency.value = freq;
+                    gain.gain.setValueAtTime(0.2, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.15);
+                    osc.connect(gain); gain.connect(ctx.destination);
+                    osc.start(ctx.currentTime); osc.stop(ctx.currentTime + 0.15);
+                }, i * 100);
+            });
+        } catch(e) {}
+    }
+    document.addEventListener('click', () => ensureAudioContext(), { once: true });
+    document.addEventListener('keydown', () => ensureAudioContext(), { once: true });
+
+    // ============================================================
+    // STORAGE
+    // ============================================================
+    function safeStorageGet(k) {
+        try { if (window.localStorage) { const v = localStorage.getItem(k); if (v !== null) return v; } } catch(e) {}
+        try { if (window.sessionStorage) { const v = sessionStorage.getItem(k); if (v !== null) return v; } } catch(e) {}
+        return null;
+    }
+    function safeStorageSet(k, v) {
+        try { if (window.localStorage) { localStorage.setItem(k, v); return true; } } catch(e) {}
+        try { if (window.sessionStorage) { sessionStorage.setItem(k, v); return true; } } catch(e) {}
+        return false;
+    }
+
+    // ============================================================
+    // 📚 DADOS (BANCOS EXTERNOS: irregulares.js e regulares.js)
+    // ============================================================
+    const DB_IRREGULAR = (typeof VERBOS_IRREGULARES !== 'undefined' && Array.isArray(VERBOS_IRREGULARES)) ? VERBOS_IRREGULARES : [];
+    const DB_REGULAR = (typeof VERBOS_REGULARES !== 'undefined' && Array.isArray(VERBOS_REGULARES)) ? VERBOS_REGULARES : [];
+
+    let currentDb = 'irregular';
+    let VERBS = [];
+    let activeVerbs = [];
+    let currentPages = ['all'];
+    const PAGE_SIZE = 10;
+
+    let currentDir = 'en2pt';
+    let includePastParticiple = false;
+
+    function getPrompt(v) { return currentDir === 'en2pt' ? v.present : v.translation; }
+    function getHint(v) { return currentDir === 'en2pt' ? v.translation : v.present; }
+    function getPromptLabel() {
+        return currentDir === 'en2pt' ? '📖 Verbo no presente:' : '📖 Tradução (português):';
+    }
+    function getPromptLabelShort() { return currentDir === 'en2pt' ? 'Verbo no presente' : 'Tradução'; }
+    function getHintLabelShort() { return currentDir === 'en2pt' ? 'Tradução' : 'Presente'; }
+
+    function getRandomVerb() {
+        if (activeVerbs.length === 0) return null;
+        return activeVerbs[Math.floor(Math.random() * activeVerbs.length)];
+    }
+
+    // ============================================================
+    // ELEMENTOS
+    // ============================================================
+    const dbStatus = document.getElementById('dbStatus');
+    const countDisplay = document.getElementById('countDisplay');
+    const pageSelector = document.getElementById('pageSelector');
+    const dirFilter = document.getElementById('dirFilter');
+    const includeCheck = document.getElementById('includePastParticipleCheck');
+    const tableOptions = document.getElementById('tableOptions');
+
+    // ============================================================
+    // 🔄 TROCA DE DIREÇÃO
+    // ============================================================
+    dirFilter.addEventListener('change', () => {
+        currentDir = dirFilter.value;
+        safeStorageSet('verbsDir', currentDir);
+        updateDirectionLabels();
+        restartAllGames();
+    });
+
+    includeCheck.addEventListener('change', () => {
+        includePastParticiple = includeCheck.checked;
+        safeStorageSet('includePastParticiple', includePastParticiple ? '1' : '0');
+        if (activeVerbs.length > 0) startTable();
+    });
+
+    function updateDirectionLabels() {
+        const raceLabel = document.getElementById('racePromptLabel');
+        if (raceLabel) raceLabel.textContent = getPromptLabel();
+        const battleLabel = document.getElementById('battlePromptLabel');
+        if (battleLabel) battleLabel.textContent = getPromptLabel();
+        const conjLabel = document.getElementById('conjPromptLabel');
+        if (conjLabel) conjLabel.textContent = currentDir === 'en2pt' ? '📖 Tradução:' : '📖 Tradução (português):';
+
+        const thCol2 = document.getElementById('thCol2');
+        const thCol3 = document.getElementById('thCol3');
+        const thCol4 = document.getElementById('thCol4');
+        const thCol5 = document.getElementById('thCol5');
+        if (currentDir === 'en2pt') {
+            thCol2.textContent = 'Presente';
+            thCol3.textContent = 'Passado';
+            thCol4.textContent = 'Particípio';
+            thCol5.textContent = 'Tradução';
+            tableOptions.classList.remove('visible');
+        } else {
+            thCol2.textContent = 'Tradução';
+            thCol3.textContent = 'Presente';
+            thCol4.textContent = 'Passado';
+            thCol5.textContent = 'Particípio';
+            tableOptions.classList.add('visible');
+        }
+    }
+
+    // ============================================================
+    // 🗄️ SELEÇÃO DE BANCO DE DADOS (IRREGULARES / REGULARES / TODOS)
+    // ============================================================
+    function selectDatabase(dbType, preservePages = false) {
+        currentDb = dbType;
+        safeStorageSet('verbsDbType', dbType);
+
+        document.querySelectorAll('.db-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.db === dbType);
+        });
+
+        if (dbType === 'irregular') {
+            VERBS = DB_IRREGULAR.slice();
+            dbStatus.textContent = `✅ Base ativa: Verbos Irregulares (${VERBS.length} verbos)`;
+            dbStatus.className = 'db-status';
+        } else if (dbType === 'regular') {
+            VERBS = DB_REGULAR.slice();
+            dbStatus.textContent = `✅ Base ativa: Verbos Regulares (${VERBS.length} verbos)`;
+            dbStatus.className = 'db-status';
+        } else {
+            VERBS = [...DB_IRREGULAR, ...DB_REGULAR];
+            dbStatus.textContent = `✅ Base ativa: Todos os Verbos (${DB_IRREGULAR.length} irregulares + ${DB_REGULAR.length} regulares)`;
+            dbStatus.className = 'db-status';
+        }
+
+        if (VERBS.length === 0) {
+            dbStatus.textContent = '❌ Erro: Verifique se irregulares.js e regulares.js estão na mesma pasta que index.html';
+            dbStatus.className = 'db-status error';
+        }
+
+        if (!preservePages) {
+            currentPages = ['all'];
+            safeStorageSet('currentPages', JSON.stringify(currentPages));
+        }
+
+        buildPageButtons();
+        applyPages();
+    }
+
+    // ============================================================
+    // 📄 BLOCOS (MULTI-SELEÇÃO)
+    // ============================================================
+    function buildPageButtons() {
+        pageSelector.innerHTML = '';
+        const total = VERBS.length;
+        if (total === 0) return;
+        const pages = Math.ceil(total / PAGE_SIZE);
+        const allBtn = document.createElement('button');
+        allBtn.className = 'page-btn';
+        allBtn.dataset.page = 'all';
+        allBtn.textContent = `📚 Todos (${total})`;
+        allBtn.onclick = () => togglePage('all');
+        pageSelector.appendChild(allBtn);
+        for (let i = 0; i < pages; i++) {
+            const s = i * PAGE_SIZE;
+            const e = Math.min((i + 1) * PAGE_SIZE, total);
+            const btn = document.createElement('button');
+            btn.className = 'page-btn';
+            btn.dataset.page = String(i);
+            btn.textContent = `${s+1}–${e}`;
+            btn.onclick = () => togglePage(String(i));
+            pageSelector.appendChild(btn);
+        }
+        updatePageButtonsUI();
+    }
+    function togglePage(pageKey) {
+        if (pageKey === 'all') {
+            currentPages = ['all'];
+        } else {
+            if (currentPages.includes('all')) {
+                currentPages = [pageKey];
+            } else {
+                const idx = currentPages.indexOf(pageKey);
+                if (idx >= 0) {
+                    const remaining = currentPages.filter(p => p !== pageKey);
+                    currentPages = remaining.length === 0 ? ['all'] : remaining;
+                } else {
+                    currentPages = [...currentPages, pageKey];
+                }
+            }
+        }
+        safeStorageSet('currentPages', JSON.stringify(currentPages));
+        updatePageButtonsUI();
+        applyPages();
+    }
+    function updatePageButtonsUI() {
+        const isAll = currentPages.includes('all');
+        document.querySelectorAll('.page-btn').forEach(b => {
+            b.classList.remove('active', 'all-active', 'multi-active');
+            const bp = b.dataset.page;
+            if (isAll) {
+                if (bp === 'all') b.classList.add('active', 'all-active');
+            } else {
+                if (currentPages.includes(bp)) {
+                    b.classList.add('active');
+                    if (currentPages.length > 1) b.classList.add('multi-active');
+                }
+            }
+        });
+    }
+    function applyPages() {
+        if (VERBS.length === 0) {
+            activeVerbs = [];
+        } else if (currentPages.includes('all') || VERBS.length <= PAGE_SIZE) {
+            activeVerbs = VERBS.slice();
+        } else {
+            const sorted = [...currentPages].map(p => parseInt(p)).sort((a, b) => a - b);
+            const seen = new Set();
+            activeVerbs = [];
+            sorted.forEach(idx => {
+                const s = idx * PAGE_SIZE;
+                const e = Math.min(s + PAGE_SIZE, VERBS.length);
+                for (let i = s; i < e; i++) {
+                    if (!seen.has(i)) { seen.add(i); activeVerbs.push(VERBS[i]); }
+                }
+            });
+        }
+        updateVerbCount();
+        restartAllGames();
+    }
+    function loadSavedPages() {
+        const raw = safeStorageGet('currentPages') || safeStorageGet('currentPage');
+        if (!raw) return ['all'];
+        if (raw === 'all') return ['all'];
+        try {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length) {
+                if (parsed.includes('all')) return ['all'];
+                return parsed.map(String);
+            }
+        } catch(e) {}
+        if (/^\d+$/.test(raw)) return [raw];
+        return ['all'];
+    }
+    function updateVerbCount() { countDisplay.textContent = activeVerbs.length; updateBlocksDrawerSummary(); }
+    function restartAllGames() {
+        if (activeVerbs.length === 0) return;
+        startHangman(); startRace(); startConjugation(); startTrueFalse();
+        startBoard(); startQuiz(); startBattle(); startTarget(); startTable();
+    }
+
+    // ============================================================
+    // INICIALIZAÇÃO
+    // ============================================================
+    window.addEventListener('DOMContentLoaded', () => {
+        document.getElementById('countIrregular').textContent = DB_IRREGULAR.length;
+        document.getElementById('countRegular').textContent = DB_REGULAR.length;
+        document.getElementById('countAllDb').textContent = DB_IRREGULAR.length + DB_REGULAR.length;
+
+        const savedDir = safeStorageGet('verbsDir');
+        if (savedDir === 'pt2en' || savedDir === 'en2pt') {
+            currentDir = savedDir;
+            dirFilter.value = savedDir;
+        }
+        const savedInc = safeStorageGet('includePastParticiple');
+        includePastParticiple = savedInc === '1';
+        includeCheck.checked = includePastParticiple;
+        currentPages = loadSavedPages();
+
+        const savedDb = safeStorageGet('verbsDbType');
+        const initialDb = (savedDb === 'irregular' || savedDb === 'regular' || savedDb === 'all') ? savedDb : 'irregular';
+
+        selectDatabase(initialDb, true);
+        updateDirectionLabels();
+
+        ['racePast', 'raceParticiple'].forEach(id => {
+            document.getElementById(id).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); startRace(); } });
+        });
+        ['conjPresent', 'conjPast', 'conjParticiple'].forEach(id => {
+            document.getElementById(id).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); checkConjugation(); } });
+        });
+        ['boardPast', 'boardParticiple'].forEach(id => {
+            document.getElementById(id).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submitBoardAnswer(); } });
+        });
+        ['battlePast', 'battleParticiple'].forEach(id => {
+            document.getElementById(id).addEventListener('input', function() { checkBattleInput(this); });
+        });
+    });
+
+    // ============================================================
+    // MENU
+    // ============================================================
+    function setGameTheme(gameName) {
+        const shell = document.getElementById('appShell');
+        if (shell) shell.setAttribute('data-theme', gameName);
+    }
+    function toggleBlocksDrawer() {
+        const drawer = document.getElementById('blocksDrawer');
+        const arrow = document.getElementById('drawerArrow');
+        if (!drawer) return;
+        const isOpen = drawer.classList.toggle('open');
+        if (arrow) arrow.textContent = isOpen ? '▴' : '▾';
+    }
+    function updateBlocksDrawerSummary() {
+        const label = document.getElementById('blocksSummaryText');
+        if (!label) return;
+        if (currentPages.includes('all')) {
+            label.textContent = `Todos (${VERBS.length})`;
+        } else if (currentPages.length === 1) {
+            const idx = parseInt(currentPages[0]);
+            const s = idx * PAGE_SIZE + 1;
+            const e = Math.min((idx + 1) * PAGE_SIZE, VERBS.length);
+            label.textContent = `Bloco ${s}–${e}`;
+        } else {
+            label.textContent = `${currentPages.length} blocos (${activeVerbs.length} verbos)`;
+        }
+    }
+
+    document.querySelectorAll('.menu-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.menu-btn').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            const g = this.dataset.game;
+            setGameTheme(g);
+            document.querySelectorAll('.game-screen').forEach(s => s.classList.remove('active'));
+            document.getElementById('game-' + g).classList.add('active');
+            if (g === 'hangman') startHangman();
+            if (g === 'race') startRace();
+            if (g === 'conjugation') startConjugation();
+            if (g === 'truefalse') startTrueFalse();
+            if (g === 'board') startBoard();
+            if (g === 'quiz') startQuiz();
+            if (g === 'battle') startBattle();
+            if (g === 'target') startTarget();
+            if (g === 'table') startTable();
+        });
+    });
+
+    // ============================================================
+    // 🪢 FORCA
+    // ============================================================
+    let hangmanVerb = null, hangmanWord = '', hangmanGuessed = [], hangmanWrongs = 0, hangmanOver = false;
+    const HANGMAN_MAX = 6, HANGMAN_EMOJIS = ['😊','😅','😰','😱','🥶','💀','☠️'];
+
+    function startHangman() {
+        if (activeVerbs.length === 0) {
+            document.getElementById('hintWord').textContent = '—';
+            document.getElementById('wordDisplay').textContent = 'Carregue os dados';
+            document.getElementById('statusText').textContent = 'Aguardando...';
+            return;
+        }
+        const v = getRandomVerb(); if (!v) return;
+        hangmanVerb = v;
+        hangmanWord = (currentDir === 'en2pt' ? v.translation : v.present).toLowerCase();
+        hangmanGuessed = []; hangmanWrongs = 0; hangmanOver = false;
+        document.getElementById('hintWord').textContent = currentDir === 'en2pt'
+            ? `${v.present} → ${v.past} → ${v.participle}`
+            : v.translation;
+        document.getElementById('hangmanEmoji').textContent = HANGMAN_EMOJIS[0];
+        document.getElementById('statusText').textContent = 'Erros: 0 / ' + HANGMAN_MAX;
+        document.getElementById('statusText').style.color = 'rgba(255,255,255,0.8)';
+        renderHangmanWord(); renderHangmanLetters();
+    }
+    function renderHangmanWord() {
+        let disp = '';
+        for (const ch of hangmanWord) {
+            if (ch === ' ') disp += '  ';
+            else if (ch === '-') disp += '- ';
+            else if (hangmanGuessed.includes(ch)) disp += ch + ' ';
+            else disp += '_ ';
+        }
+        document.getElementById('wordDisplay').textContent = disp;
+    }
+    function renderHangmanLetters() {
+        const c = document.getElementById('lettersGrid');
+        c.innerHTML = '';
+        const alphabet = 'abcdefghijklmnopqrstuvwxyzçáéíóúãôê';
+        for (const l of alphabet) {
+            const b = document.createElement('button');
+            b.className = 'letter-btn';
+            b.textContent = l.toUpperCase();
+            b.dataset.letter = l;
+            b.onclick = () => guessHangman(l, b);
+            if (hangmanGuessed.includes(l)) { b.classList.add('used'); b.disabled = true; }
+            c.appendChild(b);
+        }
+    }
+    function guessHangman(letter, btn) {
+        if (hangmanOver || !hangmanWord) return;
+        if (hangmanGuessed.includes(letter)) return;
+        hangmanGuessed.push(letter);
+        if (btn) { btn.classList.add('used'); btn.disabled = true; }
+        if (hangmanWord.includes(letter)) {
+            if (btn) btn.classList.add('correct');
+            playCorrectSound();
+            renderHangmanWord();
+            if (!document.getElementById('wordDisplay').textContent.includes('_')) {
+                document.getElementById('statusText').textContent = '🎉 PARABÉNS! Acertou!';
+                document.getElementById('statusText').style.color = '#4ade80';
+                hangmanOver = true;
+                document.querySelectorAll('#lettersGrid .letter-btn').forEach(b => b.disabled = true);
+            }
+        } else {
+            if (btn) btn.classList.add('wrong');
+            hangmanWrongs++;
+            document.getElementById('statusText').textContent = 'Erros: ' + hangmanWrongs + ' / ' + HANGMAN_MAX;
+            document.getElementById('hangmanEmoji').textContent = HANGMAN_EMOJIS[hangmanWrongs];
+            if (hangmanWrongs >= HANGMAN_MAX) {
+                document.getElementById('statusText').textContent = '💀 Perdeu! Era: ' + hangmanWord;
+                document.getElementById('statusText').style.color = '#f87171';
+                hangmanOver = true;
+                document.querySelectorAll('#lettersGrid .letter-btn').forEach(b => b.disabled = true);
+            }
+        }
+    }
+    function showHangmanAnswer() {
+        if (!hangmanVerb) return;
+        document.getElementById('wordDisplay').textContent = hangmanWord;
+        document.getElementById('statusText').textContent = '💡 ' + hangmanVerb.present + ' → ' + hangmanVerb.past + ' → ' + hangmanVerb.participle + ' = ' + hangmanVerb.translation;
+        document.getElementById('statusText').style.color = '#60a5fa';
+        hangmanOver = true;
+        document.querySelectorAll('#lettersGrid .letter-btn').forEach(b => b.disabled = true);
+        document.getElementById('hangmanEmoji').textContent = '🤓';
+    }
+
+    // ============================================================
+    // 🏃 CORRIDA
+    // ============================================================
+    let raceVerb = null, raceTimer = 0, raceInterval = null, raceHits = 0, raceRunning = false;
+    let racePastDone = false, racePartDone = false;
+
+    function startRace() {
+        if (activeVerbs.length === 0) { document.getElementById('raceWord').textContent = '—'; return; }
+        if (raceInterval) { clearInterval(raceInterval); raceInterval = null; }
+        const v = getRandomVerb(); if (!v) return;
+        raceVerb = v; raceTimer = 0; raceHits = 0; raceRunning = true;
+        racePastDone = false; racePartDone = false;
+        document.getElementById('racePromptLabel').textContent = getPromptLabel();
+        document.getElementById('raceWord').textContent = getPrompt(v);
+        document.getElementById('raceTranslation').textContent = '🔎 ' + getHint(v);
+        document.getElementById('raceTimer').textContent = '0';
+        document.getElementById('raceHits').textContent = '0';
+        document.getElementById('raceResult').textContent = '';
+        document.getElementById('raceResult').style.color = 'rgba(255,255,255,0.8)';
+        const p = document.getElementById('racePast'), pp = document.getElementById('raceParticiple');
+        p.value = ''; pp.value = ''; p.className = ''; pp.className = '';
+        p.disabled = false; pp.disabled = false; p.focus();
+        raceInterval = setInterval(() => { raceTimer++; document.getElementById('raceTimer').textContent = raceTimer; }, 1000);
+    }
+    function checkRaceField(input, field) {
+        if (!raceRunning || !raceVerb) return;
+        const val = input.value.trim().toLowerCase();
+        const correct = (field === 'past' ? raceVerb.past : raceVerb.participle).toLowerCase();
+        if (val === correct) {
+            input.className = 'correct'; input.disabled = true;
+            playCorrectSound();
+            if (field === 'past') { racePastDone = true; document.getElementById('raceParticiple').focus(); }
+            else { racePartDone = true; }
+            if (racePastDone && racePartDone) {
+                raceHits++; document.getElementById('raceHits').textContent = raceHits;
+                document.getElementById('raceResult').textContent = '✅ +1';
+                document.getElementById('raceResult').style.color = '#4ade80';
+                setTimeout(() => {
+                    const next = getRandomVerb(); if (!next) return;
+                    raceVerb = next;
+                    document.getElementById('raceWord').textContent = getPrompt(next);
+                    document.getElementById('raceTranslation').textContent = '🔎 ' + getHint(next);
+                    document.getElementById('racePast').value = ''; document.getElementById('raceParticiple').value = '';
+                    document.getElementById('racePast').className = ''; document.getElementById('raceParticiple').className = '';
+                    document.getElementById('racePast').disabled = false; document.getElementById('raceParticiple').disabled = false;
+                    racePastDone = false; racePartDone = false;
+                    document.getElementById('raceResult').textContent = '';
+                    document.getElementById('racePast').focus();
+                }, 300);
+            }
+        } else {
+            if (val.length > 0) input.className = 'wrong'; else input.className = '';
+            if (field === 'past') racePastDone = false; else racePartDone = false;
+        }
+    }
+    document.getElementById('racePast').addEventListener('input', function() { checkRaceField(this, 'past'); });
+    document.getElementById('raceParticiple').addEventListener('input', function() { checkRaceField(this, 'participle'); });
+    function showRaceAnswer() {
+        if (!raceVerb) return;
+        document.getElementById('racePast').value = raceVerb.past;
+        document.getElementById('raceParticiple').value = raceVerb.participle;
+        document.getElementById('racePast').className = 'correct';
+        document.getElementById('raceParticiple').className = 'correct';
+        document.getElementById('racePast').disabled = true;
+        document.getElementById('raceParticiple').disabled = true;
+        document.getElementById('raceResult').textContent = '💡 ' + raceVerb.present + ' → ' + raceVerb.past + ' → ' + raceVerb.participle;
+        document.getElementById('raceResult').style.color = '#60a5fa';
+        if (raceInterval) { clearInterval(raceInterval); raceInterval = null; raceRunning = false; }
+    }
+
+    // ============================================================
+    // 📝 CONJUGAÇÃO
+    // ============================================================
+    let conjVerb = null, conjHits = 0, conjLocked = false;
+
+    function startConjugation() {
+        if (activeVerbs.length === 0) { document.getElementById('conjWord').textContent = '—'; return; }
+        const v = getRandomVerb(); if (!v) return;
+        conjVerb = v; conjLocked = false;
+        document.getElementById('conjWord').textContent = v.translation;
+        document.getElementById('conjTranslation').textContent = currentDir === 'en2pt'
+            ? '🔎 Dica: ' + v.present
+            : '📝 Digite as 3 formas em inglês';
+        ['conjPresent', 'conjPast', 'conjParticiple'].forEach(id => {
+            const el = document.getElementById(id);
+            el.value = ''; el.className = ''; el.disabled = false;
+        });
+        document.getElementById('conjResult').textContent = '';
+        document.getElementById('conjResult').style.color = 'rgba(255,255,255,0.8)';
+        document.getElementById('conjPresent').focus();
+    }
+    function checkConjugation() {
+        if (!conjVerb || conjLocked) return;
+        const pairs = [
+            ['conjPresent', 'present'],
+            ['conjPast', 'past'],
+            ['conjParticiple', 'participle']
+        ];
+        let allOk = true;
+        pairs.forEach(([id, field]) => {
+            const el = document.getElementById(id);
+            const val = el.value.trim().toLowerCase();
+            const correct = conjVerb[field].toLowerCase();
+            if (!val) { allOk = false; return; }
+            if (val === correct) { el.className = 'correct'; }
+            else { el.className = 'wrong'; allOk = false; }
+        });
+        if (allOk) {
+            pairs.forEach(([id]) => { document.getElementById(id).disabled = true; });
+            conjHits++; document.getElementById('conjHits').textContent = conjHits;
+            playCorrectSound();
+            document.getElementById('conjResult').textContent = '✅ Correto! +1';
+            document.getElementById('conjResult').style.color = '#4ade80';
+            conjLocked = true;
+            setTimeout(startConjugation, 1100);
+        } else {
+            document.getElementById('conjResult').textContent = '❌ Verifique os campos destacados';
+            document.getElementById('conjResult').style.color = '#f87171';
+        }
+    }
+    function showConjAnswer() {
+        if (!conjVerb) return;
+        document.getElementById('conjPresent').value = conjVerb.present;
+        document.getElementById('conjPast').value = conjVerb.past;
+        document.getElementById('conjParticiple').value = conjVerb.participle;
+        ['conjPresent', 'conjPast', 'conjParticiple'].forEach(id => {
+            const el = document.getElementById(id);
+            el.className = 'correct'; el.disabled = true;
+        });
+        document.getElementById('conjResult').textContent = '💡 ' + conjVerb.present + ' → ' + conjVerb.past + ' → ' + conjVerb.participle;
+        document.getElementById('conjResult').style.color = '#60a5fa';
+        conjLocked = true;
+    }
+
+    // ============================================================
+    // ✅⛔ VERDADEIRO OU FALSO  (substitui o Speedrun)
+    // ============================================================
+    let tfVerb = null;          // verbo "real" (correto)
+    let tfIsCorrect = true;     // se a exibição atual está correta
+    let tfHits = 0, tfMisses = 0, tfStreak = 0;
+    let tfLocked = false;
+    let tfTimeout = null;
+
+    function startTrueFalse() {
+        if (tfTimeout) { clearTimeout(tfTimeout); tfTimeout = null; }
+        if (activeVerbs.length === 0) {
+            document.getElementById('tfPresent').textContent = '—';
+            document.getElementById('tfPast').textContent = '—';
+            document.getElementById('tfParticiple').textContent = '—';
+            return;
+        }
+        tfLocked = false;
+
+        // Sorteia o verbo "gabarito"
+        const v = getRandomVerb(); if (!v) return;
+        tfVerb = v;
+
+        // 50% de chance de exibir corretamente
+        tfIsCorrect = Math.random() < 0.5;
+
+        let present, past, participle;
+        if (tfIsCorrect) {
+            present = v.present;
+            past = v.past;
+            participle = v.participle;
+        } else {
+            // Escolhe outra forma para trocar
+            const swapIdx = Math.floor(Math.random() * 3);
+            const others = activeVerbs.filter(x => x.present !== v.present);
+            if (others.length === 0) {
+                // Sem outros verbos → mostra correto
+                tfIsCorrect = true;
+                present = v.present; past = v.past; participle = v.participle;
+            } else {
+                let other = others[Math.floor(Math.random() * others.length)];
+                // Garante que a forma trocada é diferente
+                let tries = 0;
+                while (tries < 25) {
+                    const candidate =
+                        swapIdx === 0 ? other.present :
+                        swapIdx === 1 ? other.past    : other.participle;
+                    const original =
+                        swapIdx === 0 ? v.present :
+                        swapIdx === 1 ? v.past    : v.participle;
+                    if (candidate.toLowerCase() !== original.toLowerCase()) break;
+                    other = others[Math.floor(Math.random() * others.length)];
+                    tries++;
+                }
+                if (swapIdx === 0) { present = other.present; past = v.past; participle = v.participle; }
+                else if (swapIdx === 1) { present = v.present; past = other.past; participle = v.participle; }
+                else { present = v.present; past = v.past; participle = other.participle; }
+            }
+        }
+
+        document.getElementById('tfPresent').textContent = present;
+        document.getElementById('tfPast').textContent = past;
+        document.getElementById('tfParticiple').textContent = participle;
+        document.getElementById('tfTranslation').textContent = '💬 ' + v.translation;
+
+        document.getElementById('tfHint').textContent = 'Esta conjugação está correta?';
+        document.getElementById('tfResult').textContent = '';
+        document.getElementById('tfResult').style.color = 'rgba(255,255,255,0.8)';
+        document.getElementById('tfCard').className = 'tf-card';
+        document.getElementById('tfHits').textContent = tfHits;
+        document.getElementById('tfMisses').textContent = tfMisses;
+        document.getElementById('tfStreak').textContent = tfStreak;
+        document.getElementById('tfBtnTrue').disabled = false;
+        document.getElementById('tfBtnFalse').disabled = false;
+    }
+
+    function answerTrueFalse(userSaysTrue) {
+        if (tfLocked || !tfVerb) return;
+        tfLocked = true;
+        document.getElementById('tfBtnTrue').disabled = true;
+        document.getElementById('tfBtnFalse').disabled = true;
+
+        const card = document.getElementById('tfCard');
+        const isRight = (userSaysTrue === tfIsCorrect);
+
+        if (isRight) {
+            tfHits++; tfStreak++;
+            playCorrectSound();
+            card.classList.add('correct-answer', 'flash-correct');
+            document.getElementById('tfResult').textContent = '✅ Correto! ' + tfVerb.present + ' → ' + tfVerb.past + ' → ' + tfVerb.participle;
+            document.getElementById('tfResult').style.color = '#4ade80';
+            tfTimeout = setTimeout(() => {
+                if (document.getElementById('game-truefalse').classList.contains('active')) startTrueFalse();
+            }, 1000);
+        } else {
+            tfMisses++; tfStreak = 0;
+            card.classList.add('wrong-answer');
+            document.getElementById('tfResult').textContent = '❌ Errou! A forma correta é: ' + tfVerb.present + ' → ' + tfVerb.past + ' → ' + tfVerb.participle;
+            document.getElementById('tfResult').style.color = '#f87171';
+            tfTimeout = setTimeout(() => {
+                if (document.getElementById('game-truefalse').classList.contains('active')) startTrueFalse();
+            }, 1700);
+        }
+        document.getElementById('tfHits').textContent = tfHits;
+        document.getElementById('tfMisses').textContent = tfMisses;
+        document.getElementById('tfStreak').textContent = tfStreak;
+    }
+
+    function showTrueFalseAnswer() {
+        if (!tfVerb) return;
+        tfLocked = true;
+        document.getElementById('tfBtnTrue').disabled = true;
+        document.getElementById('tfBtnFalse').disabled = true;
+        const card = document.getElementById('tfCard');
+        if (tfIsCorrect) {
+            card.classList.add('correct-answer');
+            document.getElementById('tfResult').textContent = '💡 ESTÁ correta: ' + tfVerb.present + ' → ' + tfVerb.past + ' → ' + tfVerb.participle;
+        } else {
+            card.classList.add('wrong-answer');
+            document.getElementById('tfResult').textContent = '💡 ESTÁ errada. A correta é: ' + tfVerb.present + ' → ' + tfVerb.past + ' → ' + tfVerb.participle;
+        }
+        document.getElementById('tfResult').style.color = '#60a5fa';
+        tfTimeout = setTimeout(() => {
+            if (document.getElementById('game-truefalse').classList.contains('active')) startTrueFalse();
+        }, 2000);
+    }
+
+    // ============================================================
+    // 🎲 TABULEIRO
+    // ============================================================
+    const BOARD_SIZE = 20;
+    let boardVerb = null, boardPos = 0, boardOver = false;
+
+    function startBoard() {
+        if (activeVerbs.length === 0) { document.getElementById('boardWord').textContent = '—'; return; }
+        boardPos = 0; boardOver = false;
+        document.getElementById('boardPos').textContent = '0';
+        document.getElementById('boardMax').textContent = BOARD_SIZE;
+        document.getElementById('boardResult').textContent = '';
+        const p = document.getElementById('boardPast'), pp = document.getElementById('boardParticiple');
+        p.value = ''; pp.value = ''; p.className = ''; pp.className = '';
+        p.disabled = false; pp.disabled = false;
+        const v = getRandomVerb(); if (!v) return;
+        boardVerb = v;
+        document.getElementById('boardWord').textContent = getPrompt(v);
+        document.getElementById('boardTranslation').textContent = '🔎 ' + getHint(v);
+        renderBoard();
+        p.focus();
+    }
+    function renderBoard() {
+        const track = document.getElementById('boardTrack');
+        track.innerHTML = '';
+        for (let i = 0; i <= BOARD_SIZE; i++) {
+            const cell = document.createElement('div');
+            cell.className = 'board-cell';
+            cell.textContent = i;
+            if (i === boardPos) cell.classList.add('current');
+            else if (i < boardPos) cell.classList.add('reached');
+            if (i === BOARD_SIZE && boardPos === BOARD_SIZE) cell.classList.add('finished');
+            track.appendChild(cell);
+        }
+    }
+    function submitBoardAnswer() {
+        if (boardOver || !boardVerb) return;
+        const p = document.getElementById('boardPast'), pp = document.getElementById('boardParticiple');
+        const valP = p.value.trim().toLowerCase(), valPp = pp.value.trim().toLowerCase();
+        if (!valP || !valPp) return;
+        const okP = valP === boardVerb.past.toLowerCase();
+        const okPp = valPp === boardVerb.participle.toLowerCase();
+        if (okP && okPp) {
+            p.className = 'correct'; pp.className = 'correct';
+            p.disabled = true; pp.disabled = true;
+            playCorrectSound();
+            boardPos = Math.min(boardPos + 1, BOARD_SIZE);
+            document.getElementById('boardPos').textContent = boardPos;
+            document.getElementById('boardResult').textContent = '✅ Subiu para ' + boardPos;
+            document.getElementById('boardResult').style.color = '#4ade80';
+            renderBoard();
+            if (boardPos >= BOARD_SIZE) {
+                boardOver = true;
+                document.getElementById('boardResult').textContent = '🎉 PARABÉNS! Chegou ao final!';
+                document.getElementById('boardResult').style.color = '#fbbf24';
+                return;
+            }
+            setTimeout(() => {
+                const next = getRandomVerb(); if (!next) return;
+                boardVerb = next;
+                document.getElementById('boardWord').textContent = getPrompt(next);
+                document.getElementById('boardTranslation').textContent = '🔎 ' + getHint(next);
+                p.value = ''; pp.value = ''; p.className = ''; pp.className = '';
+                p.disabled = false; pp.disabled = false;
+                document.getElementById('boardResult').textContent = '';
+                p.focus();
+            }, 400);
+        } else {
+            if (!okP) p.className = 'wrong';
+            if (!okPp) pp.className = 'wrong';
+            boardPos = Math.max(boardPos - 1, 0);
+            document.getElementById('boardPos').textContent = boardPos;
+            document.getElementById('boardResult').textContent = '❌ Desceu para ' + boardPos;
+            document.getElementById('boardResult').style.color = '#f87171';
+            renderBoard();
+            setTimeout(() => {
+                p.value = ''; pp.value = ''; p.className = ''; pp.className = '';
+                p.focus();
+            }, 700);
+        }
+    }
+    function showBoardAnswer() {
+        if (!boardVerb) return;
+        const p = document.getElementById('boardPast'), pp = document.getElementById('boardParticiple');
+        p.value = boardVerb.past; pp.value = boardVerb.participle;
+        p.className = 'correct'; pp.className = 'correct';
+        p.disabled = true; pp.disabled = true;
+        document.getElementById('boardResult').textContent = '💡 ' + boardVerb.present + ' → ' + boardVerb.past + ' → ' + boardVerb.participle;
+        document.getElementById('boardResult').style.color = '#60a5fa';
+    }
+
+    // ============================================================
+    // ⚡ QUIZ (com navegação por setas)
+    // ============================================================
+    let quizVerb = null, quizPoints = 0, quizStreak = 0, quizLocked = false, quizStep = 0;
+    let quizFocusedIdx = 0;
+
+    function startQuiz() {
+        if (activeVerbs.length === 0) { document.getElementById('quizWord').textContent = '—'; return; }
+        const v = getRandomVerb(); if (!v) return;
+        quizVerb = v; quizLocked = false; quizStep = 0;
+        quizFocusedIdx = 0;
+        document.getElementById('quizWord').textContent = getPrompt(v);
+        document.getElementById('quizTranslation').textContent = '🔎 ' + getHint(v);
+        document.getElementById('quizHint').textContent = 'Selecione o Passado correto';
+        document.getElementById('quizStep').textContent = '1/2';
+        document.getElementById('quizResult').textContent = '';
+        document.getElementById('quizResult').style.color = 'rgba(255,255,255,0.8)';
+        document.getElementById('quizProgressBar').style.width = '0%';
+        renderQuizOptions();
+    }
+    function renderQuizOptions() {
+        const c = document.getElementById('quizOptions');
+        c.innerHTML = '';
+        if (!quizVerb) return;
+        const field = quizStep === 0 ? 'past' : 'participle';
+        const correct = quizVerb[field];
+        const pool = activeVerbs
+            .filter(v => v.present !== quizVerb.present)
+            .map(v => v[field])
+            .filter(w => w.toLowerCase() !== correct.toLowerCase());
+        const unique = [...new Set(pool)];
+        shuffle(unique);
+        const wrongs = unique.slice(0, 3);
+        while (wrongs.length < 3) wrongs.push('———');
+        const options = shuffle([{ text: correct, correct: true }, ...wrongs.map(w => ({ text: w, correct: false }))]);
+        options.forEach(opt => {
+            const btn = document.createElement('div');
+            btn.className = 'quiz-option';
+            btn.textContent = opt.text;
+            btn.onclick = () => handleQuizClick(btn, opt);
+            c.appendChild(btn);
+        });
+        quizFocusedIdx = 0;
+        updateQuizFocus();
+    }
+    function updateQuizFocus() {
+        const opts = document.querySelectorAll('#quizOptions .quiz-option');
+        if (opts.length === 0) return;
+        if (quizFocusedIdx < 0) quizFocusedIdx = 0;
+        if (quizFocusedIdx >= opts.length) quizFocusedIdx = opts.length - 1;
+        opts.forEach((el, i) => el.classList.toggle('focused', i === quizFocusedIdx));
+    }
+    function handleQuizClick(btn, opt) {
+        if (quizLocked) return;
+        quizLocked = true;
+        document.querySelectorAll('.quiz-option').forEach(el => {
+            el.classList.add('disabled');
+            el.classList.remove('focused');
+        });
+        if (opt.correct) {
+            btn.classList.add('correct');
+            playCorrectSound();
+            if (quizStep === 0) {
+                document.getElementById('quizResult').textContent = '✅ Passado correto! Próximo: particípio';
+                document.getElementById('quizResult').style.color = '#4ade80';
+                document.getElementById('quizProgressBar').style.width = '50%';
+                quizStep = 1;
+                quizFocusedIdx = 0;
+                document.getElementById('quizStep').textContent = '2/2';
+                document.getElementById('quizHint').textContent = 'Selecione o Particípio correto';
+                setTimeout(() => { quizLocked = false; renderQuizOptions(); }, 700);
+            } else {
+                quizPoints++; quizStreak++;
+                document.getElementById('quizPoints').textContent = quizPoints;
+                document.getElementById('quizStreak').textContent = quizStreak;
+                document.getElementById('quizResult').textContent = '✅ +1! ' + quizVerb.present + ' → ' + quizVerb.past + ' → ' + quizVerb.participle;
+                document.getElementById('quizResult').style.color = '#4ade80';
+                document.getElementById('quizProgressBar').style.width = '100%';
+                setTimeout(() => startQuiz(), 1000);
+            }
+        } else {
+            btn.classList.add('wrong');
+            quizStreak = 0;
+            document.getElementById('quizStreak').textContent = '0';
+            document.getElementById('quizResult').textContent = '❌ Errou! Era: ' + quizVerb[quizStep === 0 ? 'past' : 'participle'];
+            document.getElementById('quizResult').style.color = '#f87171';
+            setTimeout(() => startQuiz(), 1400);
+        }
+    }
+    function showQuizAnswer() {
+        if (!quizVerb) return;
+        const field = quizStep === 0 ? 'past' : 'participle';
+        const correct = quizVerb[field];
+        document.querySelectorAll('.quiz-option').forEach(el => {
+            if (el.textContent.toLowerCase() === correct.toLowerCase()) el.classList.add('correct');
+            el.classList.add('disabled');
+            el.classList.remove('focused');
+        });
+        document.getElementById('quizResult').textContent = '💡 ' + quizVerb.present + ' → ' + quizVerb.past + ' → ' + quizVerb.participle;
+        document.getElementById('quizResult').style.color = '#60a5fa';
+        quizLocked = true;
+    }
+
+    // ============================================================
+    // 🥊 BATALHA
+    // ============================================================
+    const BATTLE_WIN = 10;
+    let battleVerb = null, battlePlayer = 0, battleCpu = 0;
+    let battleCpuInterval = null, battleRunning = false, battleRoundActive = false;
+    let battlePastDone = false, battlePartDone = false;
+
+    function updateBattleScore() {
+        document.getElementById('battlePlayerScoreDisplay').textContent = battlePlayer;
+        document.getElementById('battleCpuScoreDisplay').textContent = battleCpu;
+    }
+    function startBattle() {
+        if (activeVerbs.length === 0) { document.getElementById('battleWord').textContent = '—'; return; }
+        if (battleCpuInterval) { clearInterval(battleCpuInterval); battleCpuInterval = null; }
+        battlePlayer = 0; battleCpu = 0; battleRunning = true;
+        updateBattleScore();
+        document.getElementById('battleResult').textContent = '';
+        document.getElementById('battleStatus').textContent = '⚔️ Prepare-se!';
+        document.getElementById('battleCpuBar').style.width = '0%';
+        setTimeout(() => { if (battleRunning) startBattleRound(); }, 600);
+    }
+    function startBattleRound() {
+        if (!battleRunning) return;
+        if (battlePlayer >= BATTLE_WIN || battleCpu >= BATTLE_WIN) { endBattle(); return; }
+        const v = getRandomVerb(); if (!v) return;
+        battleVerb = v; battleRoundActive = true;
+        battlePastDone = false; battlePartDone = false;
+        document.getElementById('battlePromptLabel').textContent = getPromptLabel();
+        document.getElementById('battleWord').textContent = getPrompt(v);
+        document.getElementById('battleTranslation').textContent = '🔎 ' + getHint(v);
+        document.getElementById('battleStatus').textContent = '🤖 CPU está pensando...';
+        document.getElementById('battleResult').textContent = '';
+        document.getElementById('battleCpuBar').style.width = '0%';
+        const p = document.getElementById('battlePast'), pp = document.getElementById('battleParticiple');
+        p.value = ''; pp.value = ''; p.className = ''; pp.className = '';
+        p.disabled = false; pp.disabled = false; p.focus();
+        const cpuDelay = 6000 + Math.random() * 9000;
+        const start = Date.now();
+        if (battleCpuInterval) clearInterval(battleCpuInterval);
+        battleCpuInterval = setInterval(() => {
+            const el = Date.now() - start;
+            const pct = Math.min((el / cpuDelay) * 100, 100);
+            document.getElementById('battleCpuBar').style.width = pct + '%';
+            if (el >= cpuDelay) {
+                clearInterval(battleCpuInterval); battleCpuInterval = null;
+                if (battleRoundActive) {
+                    battleCpu++; updateBattleScore();
+                    document.getElementById('battleStatus').textContent = '💥 CPU venceu o round!';
+                    document.getElementById('battleResult').textContent = '🤖 CPU marcou 1 ponto!';
+                    document.getElementById('battleResult').style.color = '#f87171';
+                    p.disabled = true; pp.disabled = true;
+                    battleRoundActive = false;
+                    if (battleCpu >= BATTLE_WIN || battlePlayer >= BATTLE_WIN) endBattle();
+                    else setTimeout(() => startBattleRound(), 1200);
+                }
+            }
+        }, 50);
+    }
+    function checkBattleInput(input) {
+        if (!battleRoundActive || !battleVerb) return;
+        const val = input.value.trim().toLowerCase();
+        if (!val) { input.className = ''; return; }
+        const field = input.id === 'battlePast' ? 'past' : 'participle';
+        const correct = battleVerb[field].toLowerCase();
+        if (val === correct) {
+            input.className = 'correct'; input.disabled = true;
+            playCorrectSound();
+            if (field === 'past') { battlePastDone = true; document.getElementById('battleParticiple').focus(); }
+            else { battlePartDone = true; }
+            if (battlePastDone && battlePartDone) submitBattleAnswer();
+        } else if (!correct.startsWith(val)) {
+            input.className = 'wrong';
+        } else {
+            input.className = '';
+        }
+    }
+    function submitBattleAnswer() {
+        if (!battleRoundActive || !battleVerb) return;
+        const p = document.getElementById('battlePast'), pp = document.getElementById('battleParticiple');
+        if (p.value.trim().toLowerCase() !== battleVerb.past.toLowerCase()) return;
+        if (pp.value.trim().toLowerCase() !== battleVerb.participle.toLowerCase()) return;
+        if (battleCpuInterval) { clearInterval(battleCpuInterval); battleCpuInterval = null; }
+        battlePlayer++; updateBattleScore();
+        document.getElementById('battleStatus').textContent = '🎉 Você venceu o round!';
+        document.getElementById('battleResult').textContent = '🧑 +1! (' + battleVerb.present + ' → ' + battleVerb.past + ' → ' + battleVerb.participle + ')';
+        document.getElementById('battleResult').style.color = '#4ade80';
+        battleRoundActive = false;
+        if (battlePlayer >= BATTLE_WIN || battleCpu >= BATTLE_WIN) endBattle();
+        else setTimeout(() => startBattleRound(), 1200);
+    }
+    function endBattle() {
+        battleRunning = false; battleRoundActive = false;
+        if (battleCpuInterval) { clearInterval(battleCpuInterval); battleCpuInterval = null; }
+        if (battlePlayer >= BATTLE_WIN) {
+            document.getElementById('battleStatus').textContent = '🏆 VOCÊ VENCEU!';
+            document.getElementById('battleResult').textContent = '🎉 Parabéns!';
+            document.getElementById('battleResult').style.color = '#fbbf24';
+            setTimeout(playCorrectSound, 100);
+            setTimeout(playCorrectSound, 400);
+            setTimeout(playCorrectSound, 700);
+        } else {
+            document.getElementById('battleStatus').textContent = '💀 CPU venceu!';
+            document.getElementById('battleResult').textContent = '😅 Tente novamente!';
+            document.getElementById('battleResult').style.color = '#f87171';
+        }
+    }
+    function showBattleAnswer() {
+        if (!battleVerb) return;
+        if (battleCpuInterval) { clearInterval(battleCpuInterval); battleCpuInterval = null; }
+        document.getElementById('battlePast').value = battleVerb.past;
+        document.getElementById('battleParticiple').value = battleVerb.participle;
+        document.getElementById('battlePast').className = 'correct';
+        document.getElementById('battleParticiple').className = 'correct';
+        document.getElementById('battlePast').disabled = true;
+        document.getElementById('battleParticiple').disabled = true;
+        document.getElementById('battleResult').textContent = '💡 ' + battleVerb.present + ' → ' + battleVerb.past + ' → ' + battleVerb.participle + ' — round empatado';
+        document.getElementById('battleResult').style.color = '#60a5fa';
+        document.getElementById('battleStatus').textContent = '⚖️ Round empatado.';
+        battleRoundActive = false;
+        setTimeout(() => { if (battleRunning) startBattleRound(); }, 1500);
+    }
+
+    // ============================================================
+    // 🎯 ALVO
+    // ============================================================
+    let targetVerb = null, targetPoints = 0, targetTimer = 8, targetInterval = null, targetLocked = false;
+
+    function startTarget() {
+        if (activeVerbs.length === 0) { document.getElementById('targetWord').textContent = '—'; return; }
+        if (targetInterval) { clearInterval(targetInterval); targetInterval = null; }
+        targetLocked = false;
+        const v = getRandomVerb(); if (!v) return;
+        targetVerb = v;
+        document.getElementById('targetPoints').textContent = targetPoints;
+        document.getElementById('targetStage').textContent = currentDir === 'en2pt'
+            ? 'Clique na tradução correta'
+            : 'Clique na forma correta';
+        document.getElementById('targetWord').textContent = getPrompt(v);
+        document.getElementById('targetTranslation').textContent = '🔎 ' + getHint(v);
+        document.getElementById('targetResult').textContent = '';
+        targetTimer = 8;
+        document.getElementById('targetTimerDisplay').textContent = targetTimer;
+        renderTargetAlvos();
+        startTargetTimer();
+    }
+    function renderTargetAlvos() {
+        const arena = document.getElementById('targetArena');
+        arena.innerHTML = '';
+        if (!targetVerb) return;
+        const useTranslation = currentDir === 'en2pt';
+        const correct = useTranslation ? targetVerb.translation : targetVerb.present;
+        const pool = activeVerbs
+            .filter(v => v.present !== targetVerb.present)
+            .map(v => useTranslation ? v.translation : v.present)
+            .filter(w => w.toLowerCase() !== correct.toLowerCase());
+        const unique = [...new Set(pool)];
+        shuffle(unique);
+        const wrongs = unique.slice(0, 3);
+        while (wrongs.length < 3) wrongs.push('———');
+        const options = shuffle([{ text: correct, correct: true }, ...wrongs.map(w => ({ text: w, correct: false }))]);
+        options.forEach(opt => {
+            const div = document.createElement('div');
+            div.className = 'target-alvo';
+            div.textContent = opt.text;
+            div.onclick = () => handleTargetClick(div, opt);
+            arena.appendChild(div);
+        });
+    }
+    function handleTargetClick(btn, opt) {
+        if (targetLocked) return;
+        targetLocked = true;
+        if (targetInterval) { clearInterval(targetInterval); targetInterval = null; }
+        document.querySelectorAll('.target-alvo').forEach(el => el.classList.add('disabled'));
+        if (opt.correct) {
+            btn.classList.add('correct');
+            playCorrectSound();
+            targetPoints++;
+            document.getElementById('targetPoints').textContent = targetPoints;
+            document.getElementById('targetResult').textContent = '✅ +1!';
+            document.getElementById('targetResult').style.color = '#4ade80';
+            setTimeout(startTarget, 800);
+        } else {
+            btn.classList.add('wrong');
+            document.getElementById('targetResult').textContent = '❌ Errou! Era: ' + targetVerb.present + ' → ' + targetVerb.past + ' → ' + targetVerb.participle + ' (' + targetVerb.translation + ')';
+            document.getElementById('targetResult').style.color = '#f87171';
+            setTimeout(startTarget, 1400);
+        }
+    }
+    function startTargetTimer() {
+        if (targetInterval) clearInterval(targetInterval);
+        targetTimer = 8;
+        document.getElementById('targetTimerDisplay').textContent = targetTimer;
+        targetInterval = setInterval(() => {
+            targetTimer--;
+            document.getElementById('targetTimerDisplay').textContent = targetTimer;
+            if (targetTimer <= 0) {
+                clearInterval(targetInterval); targetInterval = null;
+                if (!targetLocked) {
+                    targetLocked = true;
+                    document.getElementById('targetResult').textContent = '⏰ Tempo! Era: ' + targetVerb.present + ' → ' + targetVerb.past + ' → ' + targetVerb.participle;
+                    document.getElementById('targetResult').style.color = '#f87171';
+                    document.querySelectorAll('.target-alvo').forEach(el => el.classList.add('disabled'));
+                    setTimeout(startTarget, 1400);
+                }
+            }
+        }, 1000);
+    }
+    function showTargetAnswer() {
+        if (!targetVerb) return;
+        if (targetInterval) { clearInterval(targetInterval); targetInterval = null; }
+        const useTranslation = currentDir === 'en2pt';
+        const correct = useTranslation ? targetVerb.translation : targetVerb.present;
+        document.querySelectorAll('.target-alvo').forEach(el => {
+            if (el.textContent.toLowerCase() === correct.toLowerCase()) el.classList.add('correct');
+            el.classList.add('disabled');
+        });
+        document.getElementById('targetResult').textContent = '💡 ' + targetVerb.present + ' → ' + targetVerb.past + ' → ' + targetVerb.participle;
+        document.getElementById('targetResult').style.color = '#60a5fa';
+        targetLocked = true;
+        setTimeout(startTarget, 1500);
+    }
+
+    // ============================================================
+    // 📊 TABELA
+    // ============================================================
+    let tableData = [], tableDone = 0, tableLocked = false;
+
+    function startTable() {
+        if (activeVerbs.length === 0) {
+            document.getElementById('tableBody').innerHTML = '<tr><td colspan="5" style="text-align:center;padding:30px;color:rgba(255,255,255,0.4);">Nenhum verbo ativo</td></tr>';
+            document.getElementById('tableTotal').textContent = '0';
+            document.getElementById('tableTotalStats').textContent = '0';
+            return;
+        }
+        tableData = activeVerbs.map((v, i) => ({
+            ...v, index: i,
+            presentDone: false, pastDone: false, partDone: false, done: false
+        }));
+        tableDone = 0; tableLocked = false;
+        const total = tableData.length;
+        document.getElementById('tableTotal').textContent = total;
+        document.getElementById('tableTotalStats').textContent = total;
+        document.getElementById('tableDone').textContent = '0';
+        document.getElementById('tableDoneStats').textContent = '0';
+        document.getElementById('tableProgressFill').style.width = '0%';
+        document.getElementById('tableResult').textContent = '';
+        const info = currentPages.includes('all') ? 'Todos' : currentPages.sort().map(p => '#' + (parseInt(p)+1)).join(', ');
+        document.getElementById('tablePageInfo').textContent = info;
+        updateDirectionLabels();
+        renderTable();
+    }
+    function isRowComplete(v) {
+        if (currentDir === 'en2pt') return v.pastDone && v.partDone;
+        if (!includePastParticiple) return v.presentDone;
+        return v.presentDone && v.pastDone && v.partDone;
+    }
+    function renderTable() {
+        const tbody = document.getElementById('tableBody');
+        tbody.innerHTML = '';
+        const pt2en = currentDir === 'pt2en';
+        const lockPastPart = pt2en && !includePastParticiple;
+        tableData.forEach((v, i) => {
+            const tr = document.createElement('tr');
+            const numCell = document.createElement('td');
+            numCell.textContent = v.index + 1;
+            numCell.style.color = 'rgba(255,255,255,0.3)';
+            numCell.style.fontSize = '12px';
+            tr.appendChild(numCell);
+            if (!pt2en) {
+                const c2 = document.createElement('td');
+                c2.className = 'verb-cell';
+                c2.textContent = v.present;
+                tr.appendChild(c2);
+                tr.appendChild(makeTableInput(v, i, 'past'));
+                tr.appendChild(makeTableInput(v, i, 'participle'));
+                const c5 = document.createElement('td');
+                c5.style.fontSize = '12px';
+                c5.style.color = 'rgba(255,255,255,0.5)';
+                c5.textContent = v.translation;
+                tr.appendChild(c5);
+            } else {
+                const c2 = document.createElement('td');
+                c2.className = 'verb-cell';
+                c2.textContent = v.translation;
+                tr.appendChild(c2);
+                tr.appendChild(makeTableInput(v, i, 'present'));
+                tr.appendChild(makeTableInput(v, i, 'past', lockPastPart));
+                tr.appendChild(makeTableInput(v, i, 'participle', lockPastPart));
+            }
+            tbody.appendChild(tr);
+        });
+        setTimeout(() => {
+            const first = document.querySelector('#tableBody .translation-input:not(:disabled)');
+            if (first) first.focus();
+        }, 100);
+    }
+    function makeTableInput(v, idx, field, forceLocked = false) {
+        const td = document.createElement('td');
+        const inp = document.createElement('input');
+        inp.type = 'text';
+        inp.className = 'translation-input';
+        inp.placeholder = field === 'past' ? 'passado...'
+                        : field === 'participle' ? 'particípio...'
+                        : 'presente...';
+        inp.autocomplete = 'off';
+        inp.dataset.index = idx;
+        inp.dataset.field = field;
+        const doneKey = field === 'past' ? 'pastDone'
+                     : field === 'participle' ? 'partDone'
+                     : 'presentDone';
+        const correctValue = v[field];
+        if (forceLocked) {
+            inp.disabled = true;
+            inp.classList.add('input-locked');
+            inp.placeholder = '—';
+            td.appendChild(inp);
+            return td;
+        }
+        inp.disabled = v[doneKey] || false;
+        if (v[doneKey]) { inp.value = correctValue; inp.classList.add('correct'); }
+        inp.addEventListener('input', function() {
+            const val = this.value.trim().toLowerCase();
+            const correct = correctValue.toLowerCase();
+            if (!val) { this.classList.remove('wrong'); return; }
+            if (val === correct) {
+                this.classList.remove('wrong');
+                this.classList.add('correct');
+                this.disabled = true;
+                v[doneKey] = true;
+                playCorrectSound();
+                checkTableRow(v, idx);
+            } else if (!correct.startsWith(val)) {
+                this.classList.add('wrong');
+            } else {
+                this.classList.remove('wrong');
+            }
+        });
+        inp.addEventListener('keydown', e => {
+            if (e.key === 'Enter') { e.preventDefault(); focusNextEditable(inp); }
+        });
+        td.appendChild(inp);
+        return td;
+    }
+    function focusNextEditable(current) {
+        const all = document.querySelectorAll('#tableBody .translation-input');
+        let found = false;
+        for (const el of all) {
+            if (el === current) { found = true; continue; }
+            if (found && !el.disabled) { el.focus(); return; }
+        }
+        for (const el of all) if (!el.disabled && el !== current) { el.focus(); return; }
+    }
+    function checkTableRow(v, idx) {
+        if (v.done) return;
+        if (isRowComplete(v)) {
+            v.done = true;
+            tableDone++;
+            updateTableProgress();
+            document.getElementById('tableResult').textContent = '✅ Correto! (' + tableDone + '/' + tableData.length + ')';
+            document.getElementById('tableResult').style.color = '#4ade80';
+            if (tableDone === tableData.length) {
+                document.getElementById('tableResult').textContent = '🎉 PARABÉNS! Completou todos!';
+                document.getElementById('tableResult').style.color = '#fbbf24';
+                setTimeout(playCorrectSound, 100);
+                setTimeout(playCorrectSound, 400);
+                setTimeout(playCorrectSound, 700);
+                return;
+            }
+            setTimeout(() => {
+                const all = document.querySelectorAll('#tableBody .translation-input');
+                for (const el of all) if (!el.disabled) { el.focus(); break; }
+            }, 200);
+        }
+    }
+    function updateTableProgress() {
+        document.getElementById('tableDone').textContent = tableDone;
+        document.getElementById('tableDoneStats').textContent = tableDone;
+        const total = tableData.length;
+        document.getElementById('tableProgressFill').style.width = (total > 0 ? (tableDone / total) * 100 : 0) + '%';
+    }
+    function showCurrentTableAnswer() {
+        if (tableData.length === 0) return;
+        const focused = document.activeElement;
+        let targetInput = null, targetIdx = -1;
+        if (focused && focused.classList && focused.classList.contains('translation-input') && !focused.disabled) {
+            targetInput = focused;
+            targetIdx = parseInt(focused.dataset.index);
+        } else {
+            const all = document.querySelectorAll('#tableBody .translation-input:not(:disabled)');
+            for (const el of all) { targetInput = el; targetIdx = parseInt(el.dataset.index); break; }
+        }
+        if (targetIdx < 0 || targetIdx >= tableData.length || !targetInput) return;
+        const v = tableData[targetIdx];
+        const field = targetInput.dataset.field;
+        targetInput.value = v[field];
+        targetInput.classList.add('correct');
+        targetInput.classList.remove('wrong');
+        targetInput.disabled = true;
+        if (field === 'present') v.presentDone = true;
+        else if (field === 'past') v.pastDone = true;
+        else v.partDone = true;
+        playCorrectSound();
+        checkTableRow(v, targetIdx);
+        document.getElementById('tableResult').textContent = '💡 Linha ' + (targetIdx + 1) + ' — ' + field;
+        document.getElementById('tableResult').style.color = '#60a5fa';
+    }
+    function showTableAnswer() {
+        if (tableData.length === 0) return;
+        tableLocked = true;
+        const pt2en = currentDir === 'pt2en';
+        const lockPastPart = pt2en && !includePastParticiple;
+        tableData.forEach((v, i) => {
+            const inputs = document.querySelectorAll('#tableBody .translation-input[data-index="' + i + '"]');
+            inputs.forEach(inp => {
+                const field = inp.dataset.field;
+                if (lockPastPart && (field === 'past' || field === 'participle')) return;
+                inp.value = v[field];
+                inp.classList.add('correct');
+                inp.disabled = true;
+            });
+            if (pt2en) {
+                v.presentDone = true;
+                if (includePastParticiple) { v.pastDone = true; v.partDone = true; }
+            } else {
+                v.pastDone = true; v.partDone = true;
+            }
+            v.done = true;
+        });
+        tableDone = tableData.length;
+        updateTableProgress();
+        document.getElementById('tableResult').textContent = '💡 Todas as respostas mostradas.';
+        document.getElementById('tableResult').style.color = '#60a5fa';
+    }
+
+    // ============================================================
+    // 💡 REVELAR CAMPO ATUAL COM [ESPAÇO] (CORRIDA, CONJUGAÇÃO, TABULEIRO, BATALHA)
+    // ============================================================
+    function getTargetFieldInput(inputIds) {
+        const focused = document.activeElement;
+        if (focused && inputIds.includes(focused.id) && !focused.disabled) {
+            return focused;
+        }
+        for (const id of inputIds) {
+            const el = document.getElementById(id);
+            if (el && !el.disabled) return el;
+        }
+        return null;
+    }
+
+    function revealCurrentRaceField() {
+        if (!raceVerb) return;
+        const target = getTargetFieldInput(['racePast', 'raceParticiple']);
+        if (!target) { showRaceAnswer(); return; }
+        const field = target.id === 'racePast' ? 'past' : 'participle';
+        target.value = raceVerb[field];
+        checkRaceField(target, field);
+        document.getElementById('raceResult').textContent = '💡 ' + (field === 'past' ? 'Passado' : 'Particípio') + ': ' + raceVerb[field];
+        document.getElementById('raceResult').style.color = '#60a5fa';
+    }
+
+    function revealCurrentConjField() {
+        if (!conjVerb || conjLocked) return;
+        const ids = ['conjPresent', 'conjPast', 'conjParticiple'];
+        const fieldMap = { conjPresent: 'present', conjPast: 'past', conjParticiple: 'participle' };
+        const labelMap = { conjPresent: 'Presente', conjPast: 'Passado', conjParticiple: 'Particípio' };
+        const target = getTargetFieldInput(ids);
+        if (!target) { showConjAnswer(); return; }
+
+        const field = fieldMap[target.id];
+        target.value = conjVerb[field];
+        target.className = 'correct';
+        target.disabled = true;
+        playCorrectSound();
+        document.getElementById('conjResult').textContent = '💡 ' + labelMap[target.id] + ': ' + conjVerb[field];
+        document.getElementById('conjResult').style.color = '#60a5fa';
+
+        // Verifica se todos os 3 já estão preenchidos corretamente
+        const allFilled = ids.every(id => {
+            const el = document.getElementById(id);
+            return el.value.trim().toLowerCase() === conjVerb[fieldMap[id]].toLowerCase();
+        });
+
+        if (allFilled) {
+            checkConjugation();
+        } else {
+            const next = getTargetFieldInput(ids);
+            if (next) next.focus();
+        }
+    }
+
+    function revealCurrentBoardField() {
+        if (!boardVerb || boardOver) return;
+        const ids = ['boardPast', 'boardParticiple'];
+        const target = getTargetFieldInput(ids);
+        if (!target) { showBoardAnswer(); return; }
+
+        const field = target.id === 'boardPast' ? 'past' : 'participle';
+        target.value = boardVerb[field];
+        target.className = 'correct';
+        target.disabled = true;
+        playCorrectSound();
+        document.getElementById('boardResult').textContent = '💡 ' + (field === 'past' ? 'Passado' : 'Particípio') + ': ' + boardVerb[field];
+        document.getElementById('boardResult').style.color = '#60a5fa';
+
+        const p = document.getElementById('boardPast');
+        const pp = document.getElementById('boardParticiple');
+        if (p.value.trim().toLowerCase() === boardVerb.past.toLowerCase() &&
+            pp.value.trim().toLowerCase() === boardVerb.participle.toLowerCase()) {
+            submitBoardAnswer();
+        } else {
+            const next = getTargetFieldInput(ids);
+            if (next) next.focus();
+        }
+    }
+
+    function revealCurrentBattleField() {
+        if (!battleVerb || !battleRoundActive) return;
+        const ids = ['battlePast', 'battleParticiple'];
+        const target = getTargetFieldInput(ids);
+        if (!target) { showBattleAnswer(); return; }
+
+        const field = target.id === 'battlePast' ? 'past' : 'participle';
+        target.value = battleVerb[field];
+        checkBattleInput(target);
+        document.getElementById('battleResult').textContent = '💡 ' + (field === 'past' ? 'Passado' : 'Particípio') + ': ' + battleVerb[field];
+        document.getElementById('battleResult').style.color = '#60a5fa';
+    }
+
+    // ============================================================
+    // 🎹 TECLADO GLOBAL
+    // ============================================================
+    document.addEventListener('keydown', e => {
+        const active = document.querySelector('.game-screen.active');
+        if (!active) return;
+
+        // ============ VERDADEIRO OU FALSO: setas ← → ============
+        if (active.id === 'game-truefalse') {
+            if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                answerTrueFalse(true);
+                return;
+            }
+            if (e.key === 'ArrowRight') {
+                e.preventDefault();
+                answerTrueFalse(false);
+                return;
+            }
+            // (Espaço é tratado mais abaixo)
+        }
+
+        // ============ QUIZ: setas + Enter ============
+        if (active.id === 'game-quiz') {
+            const opts = document.querySelectorAll('#quizOptions .quiz-option');
+            if (opts.length > 0) {
+                const cols = 2;
+                if (e.key === 'ArrowRight') { e.preventDefault(); quizFocusedIdx = (quizFocusedIdx + 1) % opts.length; updateQuizFocus(); return; }
+                if (e.key === 'ArrowLeft')  { e.preventDefault(); quizFocusedIdx = (quizFocusedIdx - 1 + opts.length) % opts.length; updateQuizFocus(); return; }
+                if (e.key === 'ArrowDown')  { e.preventDefault(); quizFocusedIdx = Math.min(quizFocusedIdx + cols, opts.length - 1); updateQuizFocus(); return; }
+                if (e.key === 'ArrowUp')    { e.preventDefault(); quizFocusedIdx = Math.max(quizFocusedIdx - cols, 0); updateQuizFocus(); return; }
+                if (e.key === 'Enter' && !quizLocked) { e.preventDefault(); opts[quizFocusedIdx].click(); return; }
+            }
+        }
+
+        // ============ CAMPO A CAMPO (Tabela, Corrida, Conjugação, Tabuleiro, Batalha): Espaço revela o campo atual se vazio ============
+        const fieldGames = ['game-table', 'game-race', 'game-conjugation', 'game-board', 'game-battle'];
+        if (fieldGames.includes(active.id) && e.key === ' ' && !e.repeat) {
+            const focused = document.activeElement;
+            // Se o usuário já digitou algum caractere no campo em foco, permite digitar espaço normalmente
+            if (focused && focused.tagName === 'INPUT' && !focused.disabled && focused.value.trim() !== '') {
+                return;
+            }
+            e.preventDefault();
+            if (active.id === 'game-table') showCurrentTableAnswer();
+            else if (active.id === 'game-race') revealCurrentRaceField();
+            else if (active.id === 'game-conjugation') revealCurrentConjField();
+            else if (active.id === 'game-board') revealCurrentBoardField();
+            else if (active.id === 'game-battle') revealCurrentBattleField();
+            return;
+        }
+
+        // ============ Espaço = mostrar resposta (demais jogos) ============
+        if (e.key === ' ' && !e.repeat) {
+            const tag = (document.activeElement && document.activeElement.tagName) || '';
+            if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+            e.preventDefault();
+            const id = active.id;
+            if (id === 'game-hangman') showHangmanAnswer();
+            else if (id === 'game-truefalse') showTrueFalseAnswer();
+            else if (id === 'game-quiz') showQuizAnswer();
+            else if (id === 'game-target') showTargetAnswer();
+            return;
+        }
+
+        // ============ FORCA: letras ============
+        if (active.id !== 'game-hangman') return;
+        if (hangmanOver || !hangmanWord) return;
+        const key = e.key.toLowerCase();
+        if (!/^[a-záéíóúãôêç]$/.test(key)) return;
+        e.preventDefault();
+        for (const btn of document.querySelectorAll('#lettersGrid .letter-btn')) {
+            if (btn.dataset.letter === key && !btn.disabled) { guessHangman(key, btn); break; }
+        }
+    });
+
+    function shuffle(arr) { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; }
+
+</script>
+</body>
+</html>
