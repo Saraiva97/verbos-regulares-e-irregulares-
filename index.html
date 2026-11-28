@@ -204,6 +204,289 @@
 
         .active-badge span { color: #fff; font-weight: 800; }
 
+
+
+        /* ================= 4 NÍVEIS DE DOMÍNIO + BACKUP + META PERSONALIZÁVEL + RELATÓRIO ================= */
+        .mastery-summary-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            font-size: 11.5px;
+            color: var(--text-secondary);
+        }
+        .m-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 9px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            font-weight: 600;
+            font-size: 11px;
+        }
+        .m-pill strong { color: #fff; font-weight: 800; }
+        .m-pill.critical { border-color: rgba(239, 68, 68, 0.3); color: #fca5a5; }
+        .m-pill.reinforce { border-color: rgba(245, 158, 11, 0.3); color: #fcd34d; }
+        .m-pill.mastered { border-color: rgba(16, 185, 129, 0.3); color: #6ee7b7; }
+        .m-pill.star { border-color: rgba(168, 85, 247, 0.35); color: #d8b4fe; }
+
+        .daily-goal-target-btn {
+            background: rgba(245, 158, 11, 0.18);
+            border: 1px solid rgba(245, 158, 11, 0.4);
+            color: #fbbf24;
+            font-weight: 800;
+            font-size: 11.5px;
+            padding: 1px 7px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .daily-goal-target-btn:hover {
+            background: rgba(245, 158, 11, 0.32);
+            color: #fff;
+            transform: scale(1.06);
+        }
+
+        .backup-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 13px;
+            border-radius: 999px;
+            background: rgba(139, 92, 246, 0.12);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            color: #c4b5fd;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .backup-btn:hover {
+            background: rgba(139, 92, 246, 0.24);
+            color: #fff;
+            transform: translateY(-1px);
+        }
+
+        /* MODAIS (BACKUP E RELATÓRIO DE SESSÃO) */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 7, 15, 0.78);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            z-index: 999;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            animation: fadeSlide 0.2s ease;
+        }
+        .modal-backdrop.open { display: flex; }
+
+        .modal-card {
+            width: 100%;
+            max-width: 480px;
+            background: #121629;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-top: 3px solid #f59e0b;
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85);
+            color: var(--text-primary);
+            position: relative;
+        }
+        .modal-card h2 {
+            font-size: 19px;
+            font-weight: 800;
+            margin-bottom: 6px;
+            color: #fff;
+        }
+        .modal-card p {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            margin-bottom: 14px;
+        }
+        .modal-close {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 1px solid var(--border-subtle);
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--text-secondary);
+            font-size: 15px;
+            cursor: pointer;
+        }
+        .modal-close:hover { color: #fff; background: rgba(255, 255, 255, 0.14); }
+
+        .code-textarea {
+            width: 100%;
+            height: 86px;
+            background: rgba(0, 0, 0, 0.45);
+            border: 1px solid var(--border-strong);
+            border-radius: 12px;
+            padding: 10px 12px;
+            color: #e2e8f0;
+            font-family: 'Courier New', monospace;
+            font-size: 11.5px;
+            resize: none;
+            margin-bottom: 10px;
+        }
+        .code-textarea:focus { outline: none; border-color: #8b5cf6; }
+
+        .modal-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+        .modal-msg {
+            font-size: 12.5px;
+            font-weight: 600;
+            min-height: 20px;
+            color: #4ade80;
+            margin-top: 4px;
+        }
+        .modal-msg.error { color: #f87171; }
+
+        /* RELATÓRIO DE FIM DE SESSÃO */
+        .report-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin: 14px 0;
+        }
+        .report-stat-box {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 10px 8px;
+            text-align: center;
+        }
+        .report-stat-box .r-num {
+            font-size: 20px;
+            font-weight: 800;
+            color: #fff;
+        }
+        .report-stat-box .r-lbl {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+        .report-errors-list {
+            background: rgba(239, 68, 68, 0.08);
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            border-radius: 14px;
+            padding: 12px 14px;
+            margin: 12px 0 16px 0;
+        }
+        .report-errors-list h4 {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #fca5a5;
+            margin-bottom: 8px;
+        }
+        .report-error-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            padding: 4px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .report-error-row:last-child { border-bottom: none; }
+        .report-error-row strong { color: #fff; }
+        .report-error-row span { color: var(--text-secondary); font-size: 12px; }
+
+        /* ================= REVISÃO DE ERROS & META DIÁRIA ================= */
+        .review-errors-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 999px;
+            background: rgba(245, 158, 11, 0.12);
+            border: 1px solid rgba(245, 158, 11, 0.32);
+            color: #fbbf24;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .review-errors-btn:hover {
+            background: rgba(245, 158, 11, 0.22);
+            color: #fff;
+            transform: translateY(-1px);
+        }
+        .review-errors-btn.active {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            border-color: rgba(255, 255, 255, 0.3);
+            color: #fff;
+            box-shadow: 0 4px 14px rgba(239, 68, 68, 0.38);
+        }
+        .review-errors-btn.empty {
+            opacity: 0.55;
+        }
+
+        .topbar-subrow {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .topbar-subrow .db-status {
+            margin-top: 0;
+        }
+
+        .daily-goal-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(0, 0, 0, 0.28);
+            border: 1px solid var(--border-subtle);
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+        .daily-goal-wrap strong {
+            color: #fff;
+            font-weight: 800;
+        }
+        .daily-goal-bar {
+            width: 84px;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+        .daily-goal-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #f59e0b, #10b981);
+            border-radius: 999px;
+            transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .daily-goal-wrap.completed {
+            border-color: rgba(16, 185, 129, 0.4);
+            background: rgba(16, 185, 129, 0.12);
+            color: #6ee7b7;
+        }
+        .daily-goal-wrap.completed .daily-goal-fill {
+            background: #10b981;
+        }
+
         .db-status {
             font-size: 11px;
             color: var(--text-muted);
@@ -622,17 +905,26 @@
         }
         .letters-grid {
             display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
+            flex-direction: column;
+            align-items: center;
             gap: 7px;
             margin: 14px auto;
-            max-width: 540px;
+            max-width: 560px;
+        }
+        .kbd-row {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+            width: 100%;
         }
         .letter-btn {
-            width: 42px; height: 42px;
-            font-size: 15px; font-weight: 700;
+            flex: 1 1 0;
+            max-width: 44px;
+            min-width: 26px;
+            height: 42px;
+            font-size: 14px; font-weight: 700;
             border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 12px;
+            border-radius: 11px;
             background: rgba(255, 255, 255, 0.06);
             color: #fff;
             cursor: pointer;
@@ -982,7 +1274,8 @@
             .db-btn { padding: 6px 10px; font-size: 11px; }
             .race-word, .conj-word, .tf-word, .board-word, .quiz-word, .battle-word, .target-word { font-size: 30px; }
             .word-display { font-size: 26px; letter-spacing: 8px; }
-            .letter-btn { width: 35px; height: 35px; font-size: 14px; }
+            .kbd-row { gap: 4px; }
+            .letter-btn { height: 36px; font-size: 12.5px; border-radius: 8px; }
             .board-cell { width: 34px; height: 34px; font-size: 11px; }
             .tf-card { padding: 18px 24px; min-width: 230px; }
             .tf-present, .tf-past, .tf-participle { font-size: 24px; }
@@ -1039,13 +1332,34 @@
                     🧩 <span id="blocksSummaryText">Todos</span> <span id="drawerArrow">▾</span>
                 </button>
 
+                <button type="button" class="review-errors-btn" id="reviewErrorsBtn" onclick="toggleReviewErrors()" title="Treinar apenas os verbos Críticos ou Em Reforço">
+                    ⚠️ Revisar Erros (<span id="errorCountDisplay">0</span>)
+                </button>
+
+                <button type="button" class="backup-btn" onclick="openProgressModal()" title="Salvar ou restaurar seu progresso entre dispositivos">
+                    💾 Progresso
+                </button>
+
                 <div class="active-badge" title="Total de verbos ativos na rodada atual">
                     🎯 <span id="countDisplay">0</span> ativos
                 </div>
             </div>
         </div>
 
-        <div id="dbStatus" class="db-status"></div>
+        <div class="topbar-subrow">
+            <div class="mastery-summary-bar" id="masterySummaryBar" title="Níveis de domínio nesta base de verbos">
+                <span class="m-pill critical">🔴 Crítico: <strong id="cntCritical">0</strong></span>
+                <span class="m-pill reinforce">🟡 Reforço: <strong id="cntReinforce">0</strong></span>
+                <span class="m-pill mastered">🟢 Dominado: <strong id="cntMastered">0</strong></span>
+                <span class="m-pill star">⭐ Mestre: <strong id="cntStar">0</strong></span>
+            </div>
+
+            <div class="daily-goal-wrap" id="dailyGoalWrap" title="Verbos dominados hoje — clique no número da meta para alterar (10, 20, 30 ou 50)">
+                <span>🔥 Meta de hoje: <strong id="dailyGoalCount">0</strong> / <button type="button" class="daily-goal-target-btn" id="dailyGoalTargetBtn" onclick="cycleDailyGoalTarget()" title="Clique para alternar entre 10, 20, 30 e 50">30</button></span>
+                <div class="daily-goal-bar"><div class="daily-goal-fill" id="dailyGoalFill"></div></div>
+            </div>
+        </div>
+        <div id="dbStatus" class="db-status" style="margin-top:6px;"></div>
 
         <!-- GAVETA DE BLOCOS (RECOLHÍVEL PARA MANTER O PALCO LIMPO) -->
         <div class="blocks-drawer" id="blocksDrawer">
@@ -1318,6 +1632,64 @@
         </section>
     </main>
 
+
+    <!-- MODAL: SALVAR / RESTAURAR PROGRESSO -->
+    <div class="modal-backdrop" id="progressModal" onclick="if(event.target===this) closeProgressModal()">
+        <div class="modal-card">
+            <button type="button" class="modal-close" onclick="closeProgressModal()">✕</button>
+            <h2>💾 Salvar ou Restaurar Progresso</h2>
+            <p>Seu progresso fica salvo automaticamente neste navegador. Se quiser levar seus níveis (🔴🟡🟢⭐) para outro celular ou computador, copie o código abaixo ou baixe o arquivo.</p>
+            <textarea class="code-textarea" id="progressCodeBox" placeholder="Cole aqui um código de progresso para restaurar..."></textarea>
+            <div class="modal-actions">
+                <button type="button" class="game-btn purple" onclick="copyProgressCode()">📋 Copiar Código</button>
+                <button type="button" class="game-btn blue" onclick="downloadProgressFile()">⬇️ Baixar Arquivo</button>
+                <button type="button" class="game-btn green" onclick="importProgressCode()">📥 Restaurar Código</button>
+                <label class="game-btn red" style="cursor:pointer;">
+                    📂 Carregar Arquivo
+                    <input type="file" id="importProgressFileInput" accept=".json,.txt" style="display:none;" onchange="importProgressFile(this)">
+                </label>
+            </div>
+            <div style="border-top:1px solid rgba(255,255,255,0.08);margin-top:12px;padding-top:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+                <span style="font-size:11.5px;color:var(--text-muted);">Deseja recomeçar todas as estatísticas do zero?</span>
+                <button type="button" class="game-btn red" id="resetProgressBtn" onclick="resetAllProgressData()" style="padding:8px 14px;font-size:12px;border-color:rgba(239,68,68,0.4);color:#fca5a5;">
+                    🗑️ Resetar Dados
+                </button>
+            </div>
+            <div class="modal-msg" id="progressModalMsg"></div>
+        </div>
+    </div>
+
+    <!-- MODAL: RELATÓRIO DE META DIÁRIA CONCLUÍDA -->
+    <div class="modal-backdrop" id="sessionReportModal" onclick="if(event.target===this) closeSessionReportModal()">
+        <div class="modal-card">
+            <button type="button" class="modal-close" onclick="closeSessionReportModal()">✕</button>
+            <h2>🎉 Meta Diária Concluída!</h2>
+            <p>Parabéns! Você atingiu sua meta de hoje. Veja como está sua evolução:</p>
+            <div class="report-stats-grid">
+                <div class="report-stat-box">
+                    <div class="r-num" id="repTodayCount">30</div>
+                    <div class="r-lbl">Dominados hoje</div>
+                </div>
+                <div class="report-stat-box">
+                    <div class="r-num" id="repMasteredTotal" style="color:#34d399;">0</div>
+                    <div class="r-lbl">🟢/⭐ Consolidados</div>
+                </div>
+                <div class="report-stat-box">
+                    <div class="r-num" id="repCriticalTotal" style="color:#f87171;">0</div>
+                    <div class="r-lbl">🔴/🟡 Para reforçar</div>
+                </div>
+            </div>
+            <div class="report-errors-list" id="repTopErrorsBox">
+                <h4>⚠️ Verbos que mais exigiram atenção hoje</h4>
+                <div id="repTopErrorsList"></div>
+            </div>
+            <div class="btn-group" style="margin-top:10px;">
+                <button type="button" class="game-btn orange" onclick="closeSessionReportModal(); if(getErrorVerbsInCurrentDb().length>0 && !reviewErrorsMode) toggleReviewErrors();">⚠️ Revisar Erros Agora</button>
+                <button type="button" class="game-btn green" onclick="closeSessionReportModal()">Continuar Jogando</button>
+            </div>
+        </div>
+    </div>
+
     <footer class="app-footer">
         © 2026 <strong>Saraiva Company</strong> • Todos os direitos reservados
     </footer>
@@ -1390,9 +1762,472 @@
     function getPromptLabelShort() { return currentDir === 'en2pt' ? 'Verbo no presente' : 'Tradução'; }
     function getHintLabelShort() { return currentDir === 'en2pt' ? 'Tradução' : 'Presente'; }
 
+
+    // ============================================================
+    // 🧠 4 NÍVEIS DE DOMÍNIO + META DIÁRIA PERSONALIZÁVEL + RELATÓRIO + BACKUP
+    // ============================================================
+    // Estados salvos em verbProgress[key]:
+    // { level: 'critical' | 'reinforce' | 'mastered' | 'star', streak: number }
+    const GOAL_OPTIONS = [10, 20, 30, 50];
+    let dailyGoalTarget = 30;
+    let verbProgress = {};
+    let reviewErrorsMode = false;
+    let lastPickedVerbKey = null;
+
+    function getVerbKey(v) {
+        return (v && v.present) ? v.present.trim().toLowerCase() : '';
+    }
+
+    function loadVerbProgress() {
+        const raw = safeStorageGet('verbProgressV2');
+        if (raw) {
+            try {
+                const parsed = JSON.parse(raw);
+                if (parsed && typeof parsed === 'object') {
+                    verbProgress = parsed;
+                    return;
+                }
+            } catch (e) {}
+        }
+        // Migração suave caso existam dados antigos em verbWeights
+        const oldRaw = safeStorageGet('verbWeights');
+        verbProgress = {};
+        if (oldRaw) {
+            try {
+                const oldParsed = JSON.parse(oldRaw);
+                if (oldParsed && typeof oldParsed === 'object') {
+                    Object.keys(oldParsed).forEach(k => {
+                        if (oldParsed[k] === 2) verbProgress[k] = { level: 'critical', streak: 0 };
+                        else verbProgress[k] = { level: 'mastered', streak: 2 };
+                    });
+                    saveVerbProgress();
+                }
+            } catch (e) {}
+        }
+    }
+
+    function saveVerbProgress() {
+        safeStorageSet('verbProgressV2', JSON.stringify(verbProgress));
+    }
+
+    function getVerbLevel(v) {
+        const k = getVerbKey(v);
+        if (!k || !verbProgress[k]) return 'new';
+        return verbProgress[k].level || 'new';
+    }
+
+    function getVerbWeight(v) {
+        const lvl = getVerbLevel(v);
+        if (lvl === 'critical') return 4;
+        if (lvl === 'reinforce') return 2;
+        if (lvl === 'new') return 1.5;
+        if (lvl === 'mastered') return 1;
+        if (lvl === 'star') return 0.5;
+        return 1;
+    }
+
+    function getTodayDateStr() {
+        const d = new Date();
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function loadDailyGoalTarget() {
+        const saved = parseInt(safeStorageGet('dailyGoalTarget') || '30');
+        dailyGoalTarget = GOAL_OPTIONS.includes(saved) ? saved : 30;
+    }
+
+    function cycleDailyGoalTarget() {
+        const idx = GOAL_OPTIONS.indexOf(dailyGoalTarget);
+        dailyGoalTarget = GOAL_OPTIONS[(idx + 1) % GOAL_OPTIONS.length];
+        safeStorageSet('dailyGoalTarget', String(dailyGoalTarget));
+        updateDailyGoalUI();
+    }
+
+    function loadDailyGoal() {
+        const today = getTodayDateStr();
+        const raw = safeStorageGet('dailyGoalData');
+        if (raw) {
+            try {
+                const parsed = JSON.parse(raw);
+                if (parsed && parsed.date === today && Array.isArray(parsed.verbs)) {
+                    if (!parsed.errorsToday || typeof parsed.errorsToday !== 'object') parsed.errorsToday = {};
+                    if (typeof parsed.reportShown !== 'boolean') parsed.reportShown = false;
+                    return parsed;
+                }
+            } catch (e) {}
+        }
+        const fresh = { date: today, verbs: [], errorsToday: {}, reportShown: false };
+        safeStorageSet('dailyGoalData', JSON.stringify(fresh));
+        return fresh;
+    }
+
+    function saveDailyGoal(data) {
+        safeStorageSet('dailyGoalData', JSON.stringify(data));
+    }
+
+    function recordDailyError(v) {
+        const k = getVerbKey(v);
+        if (!k) return;
+        const data = loadDailyGoal();
+        data.errorsToday[k] = (data.errorsToday[k] || 0) + 1;
+        saveDailyGoal(data);
+    }
+
+    function recordDailyMastered(v) {
+        const k = getVerbKey(v);
+        if (!k) return;
+        const data = loadDailyGoal();
+        const prevCount = data.verbs.length;
+        if (!data.verbs.includes(k)) {
+            data.verbs.push(k);
+        }
+        const newCount = data.verbs.length;
+        const justReachedGoal = (prevCount < dailyGoalTarget && newCount >= dailyGoalTarget && !data.reportShown);
+        if (justReachedGoal) {
+            data.reportShown = true;
+        }
+        saveDailyGoal(data);
+        updateDailyGoalUI();
+        if (justReachedGoal) {
+            setTimeout(() => openSessionReportModal(), 450);
+        }
+    }
+
+    function updateDailyGoalUI() {
+        const data = loadDailyGoal();
+        const count = data.verbs.length;
+        const pct = Math.min((count / dailyGoalTarget) * 100, 100);
+        const countEl = document.getElementById('dailyGoalCount');
+        const targetBtn = document.getElementById('dailyGoalTargetBtn');
+        const fillEl = document.getElementById('dailyGoalFill');
+        const wrapEl = document.getElementById('dailyGoalWrap');
+        if (countEl) countEl.textContent = count;
+        if (targetBtn) targetBtn.textContent = dailyGoalTarget;
+        if (fillEl) fillEl.style.width = pct + '%';
+        if (wrapEl) wrapEl.classList.toggle('completed', count >= dailyGoalTarget);
+    }
+
+    function getErrorVerbsInCurrentDb() {
+        return VERBS.filter(v => {
+            const lvl = getVerbLevel(v);
+            return lvl === 'critical' || lvl === 'reinforce';
+        });
+    }
+
+    function updateMasteryAndErrorUI() {
+        let cCrit = 0, cReinf = 0, cMast = 0, cStar = 0;
+        for (let i = 0; i < VERBS.length; i++) {
+            const lvl = getVerbLevel(VERBS[i]);
+            if (lvl === 'critical') cCrit++;
+            else if (lvl === 'reinforce') cReinf++;
+            else if (lvl === 'mastered') cMast++;
+            else if (lvl === 'star') cStar++;
+        }
+        const elCrit = document.getElementById('cntCritical');
+        const elReinf = document.getElementById('cntReinforce');
+        const elMast = document.getElementById('cntMastered');
+        const elStar = document.getElementById('cntStar');
+        if (elCrit) elCrit.textContent = cCrit;
+        if (elReinf) elReinf.textContent = cReinf;
+        if (elMast) elMast.textContent = cMast;
+        if (elStar) elStar.textContent = cStar;
+
+        const errTotal = cCrit + cReinf;
+        const countEl = document.getElementById('errorCountDisplay');
+        const btnEl = document.getElementById('reviewErrorsBtn');
+        if (countEl) countEl.textContent = errTotal;
+        if (btnEl) {
+            btnEl.classList.toggle('active', reviewErrorsMode);
+            btnEl.classList.toggle('empty', errTotal === 0 && !reviewErrorsMode);
+        }
+    }
+
+    function markVerbResult(v, hadErrorOrReveal) {
+        const k = getVerbKey(v);
+        if (!k) return;
+        const prev = verbProgress[k] || { level: 'new', streak: 0 };
+
+        if (hadErrorOrReveal) {
+            // Cai imediatamente para 🔴 Crítico (peso 4) e zera sequência
+            verbProgress[k] = { level: 'critical', streak: 0 };
+            recordDailyError(v);
+        } else {
+            // Acertou de primeira! Evolui nos 4 níveis:
+            // critical -> reinforce -> mastered -> star
+            if (prev.level === 'critical') {
+                verbProgress[k] = { level: 'reinforce', streak: 1 };
+            } else if (prev.level === 'reinforce') {
+                verbProgress[k] = { level: 'mastered', streak: 2 };
+            } else if (prev.level === 'new') {
+                verbProgress[k] = { level: 'mastered', streak: 1 };
+            } else {
+                // Já era mastered ou star
+                const nextStreak = (prev.streak || 2) + 1;
+                verbProgress[k] = {
+                    level: nextStreak >= 3 ? 'star' : 'mastered',
+                    streak: nextStreak
+                };
+            }
+            recordDailyMastered(v);
+        }
+        saveVerbProgress();
+        updateMasteryAndErrorUI();
+
+        // Atualização dinâmica da fila no modo ⚠️ Revisar Erros
+        if (reviewErrorsMode && !hadErrorOrReveal) {
+            const newLvl = getVerbLevel(v);
+            if (newLvl !== 'critical' && newLvl !== 'reinforce') {
+                const remainingErrors = getErrorVerbsInCurrentDb();
+                if (remainingErrors.length === 0) {
+                    reviewErrorsMode = false;
+                    applyPages();
+                    dbStatus.textContent = '🎉 Parabéns! Você dominou todos os verbos que estavam na revisão de erros!';
+                    dbStatus.className = 'db-status';
+                } else {
+                    activeVerbs = remainingErrors;
+                    updateVerbCount();
+                }
+            }
+        }
+    }
+
+    function toggleReviewErrors() {
+        const errorVerbs = getErrorVerbsInCurrentDb();
+        if (!reviewErrorsMode && errorVerbs.length === 0) {
+            dbStatus.textContent = '🎉 Nenhum verbo Crítico ou Em Reforço pendente nesta base!';
+            dbStatus.className = 'db-status';
+            return;
+        }
+        reviewErrorsMode = !reviewErrorsMode;
+        applyPages();
+    }
+
     function getRandomVerb() {
         if (activeVerbs.length === 0) return null;
-        return activeVerbs[Math.floor(Math.random() * activeVerbs.length)];
+        let pool = activeVerbs;
+        if (activeVerbs.length > 1 && lastPickedVerbKey) {
+            const withoutLast = activeVerbs.filter(v => getVerbKey(v) !== lastPickedVerbKey);
+            if (withoutLast.length > 0) pool = withoutLast;
+        }
+        let totalWeight = 0;
+        for (let i = 0; i < pool.length; i++) {
+            totalWeight += getVerbWeight(pool[i]);
+        }
+        let r = Math.random() * totalWeight;
+        for (let i = 0; i < pool.length; i++) {
+            r -= getVerbWeight(pool[i]);
+            if (r <= 0) {
+                lastPickedVerbKey = getVerbKey(pool[i]);
+                return pool[i];
+            }
+        }
+        const chosen = pool[pool.length - 1];
+        lastPickedVerbKey = getVerbKey(chosen);
+        return chosen;
+    }
+
+    // ============================================================
+    // 📊 RELATÓRIO RÁPIDO DE FIM DE SESSÃO (META CONCLUÍDA)
+    // ============================================================
+    function openSessionReportModal() {
+        const data = loadDailyGoal();
+        document.getElementById('repTodayCount').textContent = data.verbs.length;
+
+        let consolidated = 0, toReinforce = 0;
+        Object.values(verbProgress).forEach(item => {
+            if (item.level === 'mastered' || item.level === 'star') consolidated++;
+            else if (item.level === 'critical' || item.level === 'reinforce') toReinforce++;
+        });
+        document.getElementById('repMasteredTotal').textContent = consolidated;
+        document.getElementById('repCriticalTotal').textContent = toReinforce;
+
+        const entries = Object.entries(data.errorsToday || {}).sort((a, b) => b[1] - a[1]).slice(0, 3);
+        const listBox = document.getElementById('repTopErrorsList');
+        const allDb = [...DB_IRREGULAR, ...DB_REGULAR];
+
+        if (entries.length === 0) {
+            listBox.innerHTML = '<div style="font-size:13px;color:#6ee7b7;">🎯 Incrível! Você completou a meta sem errar nenhum verbo hoje!</div>';
+        } else {
+            listBox.innerHTML = entries.map(([key, count]) => {
+                const found = allDb.find(v => getVerbKey(v) === key);
+                const forms = found ? `${found.present} → ${found.past} → ${found.participle} (${found.translation})` : key;
+                return `<div class="report-error-row"><strong>${forms}</strong><span>${count}x erro/ajuda</span></div>`;
+            }).join('');
+        }
+
+        document.getElementById('sessionReportModal').classList.add('open');
+    }
+
+    function closeSessionReportModal() {
+        document.getElementById('sessionReportModal').classList.remove('open');
+    }
+
+    // ============================================================
+    // 💾 EXPORTAR / IMPORTAR PROGRESSO ENTRE DISPOSITIVOS
+    // ============================================================
+    function buildProgressExportString() {
+        const payload = {
+            v: 2,
+            target: dailyGoalTarget,
+            progress: verbProgress,
+            daily: loadDailyGoal()
+        };
+        return btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+    }
+
+    function openProgressModal() {
+        document.getElementById('progressCodeBox').value = buildProgressExportString();
+        document.getElementById('progressModalMsg').textContent = '';
+        document.getElementById('progressModalMsg').className = 'modal-msg';
+        document.getElementById('progressModal').classList.add('open');
+    }
+
+    function closeProgressModal() {
+        document.getElementById('progressModal').classList.remove('open');
+    }
+
+    function copyProgressCode() {
+        const box = document.getElementById('progressCodeBox');
+        const msg = document.getElementById('progressModalMsg');
+        box.value = buildProgressExportString();
+        box.select();
+        try {
+            navigator.clipboard.writeText(box.value);
+            msg.textContent = '✅ Código copiado! Cole no outro dispositivo para restaurar.';
+            msg.className = 'modal-msg';
+        } catch (e) {
+            document.execCommand('copy');
+            msg.textContent = '✅ Código selecionado e copiado!';
+            msg.className = 'modal-msg';
+        }
+    }
+
+    function downloadProgressFile() {
+        const dataStr = JSON.stringify({
+            v: 2,
+            target: dailyGoalTarget,
+            progress: verbProgress,
+            daily: loadDailyGoal()
+        }, null, 2);
+        const blob = new Blob([dataStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `progresso-verbos-${getTodayDateStr()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        const msg = document.getElementById('progressModalMsg');
+        msg.textContent = '✅ Arquivo de progresso baixado!';
+        msg.className = 'modal-msg';
+    }
+
+    function applyImportedPayload(parsed) {
+        if (!parsed || typeof parsed !== 'object' || !parsed.progress) {
+            throw new Error('Formato inválido');
+        }
+        verbProgress = parsed.progress;
+        saveVerbProgress();
+        if (GOAL_OPTIONS.includes(parsed.target)) {
+            dailyGoalTarget = parsed.target;
+            safeStorageSet('dailyGoalTarget', String(dailyGoalTarget));
+        }
+        if (parsed.daily && parsed.daily.date === getTodayDateStr()) {
+            saveDailyGoal(parsed.daily);
+        }
+        updateDailyGoalUI();
+        updateMasteryAndErrorUI();
+        applyPages();
+    }
+
+    function importProgressCode() {
+        const raw = document.getElementById('progressCodeBox').value.trim();
+        const msg = document.getElementById('progressModalMsg');
+        if (!raw) {
+            msg.textContent = '⚠️ Cole um código antes de restaurar.';
+            msg.className = 'modal-msg error';
+            return;
+        }
+        try {
+            let parsed;
+            if (raw.startsWith('{')) {
+                parsed = JSON.parse(raw);
+            } else {
+                parsed = JSON.parse(decodeURIComponent(escape(atob(raw))));
+            }
+            applyImportedPayload(parsed);
+            msg.textContent = '🎉 Progresso restaurado com sucesso!';
+            msg.className = 'modal-msg';
+        } catch (e) {
+            msg.textContent = '❌ Código inválido ou corrompido.';
+            msg.className = 'modal-msg error';
+        }
+    }
+
+    let resetConfirmPending = false;
+    let resetConfirmTimer = null;
+
+    function resetAllProgressData() {
+        const btn = document.getElementById('resetProgressBtn');
+        const msg = document.getElementById('progressModalMsg');
+        if (!resetConfirmPending) {
+            resetConfirmPending = true;
+            if (btn) btn.textContent = '⚠️ Clique novamente para confirmar';
+            msg.textContent = '⚠️ Atenção: isso apagará todos os níveis (🔴🟡🟢⭐) e a meta de hoje.';
+            msg.className = 'modal-msg error';
+            if (resetConfirmTimer) clearTimeout(resetConfirmTimer);
+            resetConfirmTimer = setTimeout(() => {
+                resetConfirmPending = false;
+                if (btn) btn.textContent = '🗑️ Resetar Dados';
+            }, 4000);
+            return;
+        }
+
+        if (resetConfirmTimer) clearTimeout(resetConfirmTimer);
+        resetConfirmPending = false;
+        if (btn) btn.textContent = '🗑️ Resetar Dados';
+
+        verbProgress = {};
+        saveVerbProgress();
+        safeStorageSet('verbWeights', JSON.stringify({}));
+
+        const freshDaily = { date: getTodayDateStr(), verbs: [], errorsToday: {}, reportShown: false };
+        saveDailyGoal(freshDaily);
+
+        reviewErrorsMode = false;
+        lastPickedVerbKey = null;
+
+        updateDailyGoalUI();
+        updateMasteryAndErrorUI();
+        applyPages();
+
+        document.getElementById('progressCodeBox').value = buildProgressExportString();
+        msg.textContent = '✅ Todos os dados de progresso e meta diária foram zerados!';
+        msg.className = 'modal-msg';
+    }
+
+    function importProgressFile(input) {
+        const file = input.files && input.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const msg = document.getElementById('progressModalMsg');
+            try {
+                const raw = String(e.target.result || '').trim();
+                const parsed = raw.startsWith('{') ? JSON.parse(raw) : JSON.parse(decodeURIComponent(escape(atob(raw))));
+                applyImportedPayload(parsed);
+                document.getElementById('progressCodeBox').value = buildProgressExportString();
+                msg.textContent = '🎉 Arquivo restaurado com sucesso!';
+                msg.className = 'modal-msg';
+            } catch (err) {
+                msg.textContent = '❌ Arquivo inválido.';
+                msg.className = 'modal-msg error';
+            }
+        };
+        reader.readAsText(file);
+        input.value = '';
     }
 
     // ============================================================
@@ -1514,6 +2349,7 @@
         updatePageButtonsUI();
     }
     function togglePage(pageKey) {
+        reviewErrorsMode = false;
         if (pageKey === 'all') {
             currentPages = ['all'];
         } else {
@@ -1551,6 +2387,16 @@
     function applyPages() {
         if (VERBS.length === 0) {
             activeVerbs = [];
+        } else if (reviewErrorsMode) {
+            const errList = getErrorVerbsInCurrentDb();
+            if (errList.length === 0) {
+                reviewErrorsMode = false;
+                activeVerbs = VERBS.slice();
+            } else {
+                activeVerbs = errList;
+                dbStatus.textContent = `⚠️ Modo Revisão de Erros ativo (${activeVerbs.length} verbos para reforçar)`;
+                dbStatus.className = 'db-status';
+            }
         } else if (currentPages.includes('all') || VERBS.length <= PAGE_SIZE) {
             activeVerbs = VERBS.slice();
         } else {
@@ -1565,6 +2411,12 @@
                 }
             });
         }
+        if (!reviewErrorsMode && VERBS.length > 0) {
+            if (currentDb === 'irregular') dbStatus.textContent = `✅ Base ativa: Verbos Irregulares (${VERBS.length} verbos)`;
+            else if (currentDb === 'regular') dbStatus.textContent = `✅ Base ativa: Verbos Regulares (${VERBS.length} verbos)`;
+            else dbStatus.textContent = `✅ Base ativa: Todos os Verbos (${DB_IRREGULAR.length} irregulares + ${DB_REGULAR.length} regulares)`;
+        }
+        updateMasteryAndErrorUI();
         updateVerbCount();
         restartAllGames();
     }
@@ -1593,6 +2445,9 @@
     // INICIALIZAÇÃO
     // ============================================================
     window.addEventListener('DOMContentLoaded', () => {
+        loadVerbProgress();
+        loadDailyGoalTarget();
+        updateDailyGoalUI();
         document.getElementById('countIrregular').textContent = DB_IRREGULAR.length;
         document.getElementById('countRegular').textContent = DB_REGULAR.length;
         document.getElementById('countAllDb').textContent = DB_IRREGULAR.length + DB_REGULAR.length;
@@ -1714,16 +2569,26 @@
     function renderHangmanLetters() {
         const c = document.getElementById('lettersGrid');
         c.innerHTML = '';
-        const alphabet = 'abcdefghijklmnopqrstuvwxyzçáéíóúãôê';
-        for (const l of alphabet) {
-            const b = document.createElement('button');
-            b.className = 'letter-btn';
-            b.textContent = l.toUpperCase();
-            b.dataset.letter = l;
-            b.onclick = () => guessHangman(l, b);
-            if (hangmanGuessed.includes(l)) { b.classList.add('used'); b.disabled = true; }
-            c.appendChild(b);
-        }
+        const rows = [
+            'qwertyuiop',
+            'asdfghjklç',
+            'zxcvbnm',
+            'áéíóúãôê'
+        ];
+        rows.forEach(rowStr => {
+            const rowDiv = document.createElement('div');
+            rowDiv.className = 'kbd-row';
+            for (const l of rowStr) {
+                const b = document.createElement('button');
+                b.className = 'letter-btn';
+                b.textContent = l.toUpperCase();
+                b.dataset.letter = l;
+                b.onclick = () => guessHangman(l, b);
+                if (hangmanGuessed.includes(l)) { b.classList.add('used'); b.disabled = true; }
+                rowDiv.appendChild(b);
+            }
+            c.appendChild(rowDiv);
+        });
     }
     function guessHangman(letter, btn) {
         if (hangmanOver || !hangmanWord) return;
@@ -1735,6 +2600,7 @@
             playCorrectSound();
             renderHangmanWord();
             if (!document.getElementById('wordDisplay').textContent.includes('_')) {
+                markVerbResult(hangmanVerb, hangmanWrongs > 0);
                 document.getElementById('statusText').textContent = '🎉 PARABÉNS! Acertou!';
                 document.getElementById('statusText').style.color = '#4ade80';
                 hangmanOver = true;
@@ -1746,6 +2612,7 @@
             document.getElementById('statusText').textContent = 'Erros: ' + hangmanWrongs + ' / ' + HANGMAN_MAX;
             document.getElementById('hangmanEmoji').textContent = HANGMAN_EMOJIS[hangmanWrongs];
             if (hangmanWrongs >= HANGMAN_MAX) {
+                markVerbResult(hangmanVerb, true);
                 document.getElementById('statusText').textContent = '💀 Perdeu! Era: ' + hangmanWord;
                 document.getElementById('statusText').style.color = '#f87171';
                 hangmanOver = true;
@@ -1755,6 +2622,7 @@
     }
     function showHangmanAnswer() {
         if (!hangmanVerb) return;
+        if (!hangmanOver) markVerbResult(hangmanVerb, true);
         document.getElementById('wordDisplay').textContent = hangmanWord;
         document.getElementById('statusText').textContent = '💡 ' + hangmanVerb.present + ' → ' + hangmanVerb.past + ' → ' + hangmanVerb.participle + ' = ' + hangmanVerb.translation;
         document.getElementById('statusText').style.color = '#60a5fa';
@@ -1767,14 +2635,14 @@
     // 🏃 CORRIDA
     // ============================================================
     let raceVerb = null, raceTimer = 0, raceInterval = null, raceHits = 0, raceRunning = false;
-    let racePastDone = false, racePartDone = false;
+    let racePastDone = false, racePartDone = false, raceHadMistake = false;
 
     function startRace() {
         if (activeVerbs.length === 0) { document.getElementById('raceWord').textContent = '—'; return; }
         if (raceInterval) { clearInterval(raceInterval); raceInterval = null; }
         const v = getRandomVerb(); if (!v) return;
         raceVerb = v; raceTimer = 0; raceHits = 0; raceRunning = true;
-        racePastDone = false; racePartDone = false;
+        racePastDone = false; racePartDone = false; raceHadMistake = false;
         document.getElementById('racePromptLabel').textContent = getPromptLabel();
         document.getElementById('raceWord').textContent = getPrompt(v);
         document.getElementById('raceTranslation').textContent = '🔎 ' + getHint(v);
@@ -1797,6 +2665,7 @@
             if (field === 'past') { racePastDone = true; document.getElementById('raceParticiple').focus(); }
             else { racePartDone = true; }
             if (racePastDone && racePartDone) {
+                markVerbResult(raceVerb, raceHadMistake);
                 raceHits++; document.getElementById('raceHits').textContent = raceHits;
                 document.getElementById('raceResult').textContent = '✅ +1';
                 document.getElementById('raceResult').style.color = '#4ade80';
@@ -1808,13 +2677,18 @@
                     document.getElementById('racePast').value = ''; document.getElementById('raceParticiple').value = '';
                     document.getElementById('racePast').className = ''; document.getElementById('raceParticiple').className = '';
                     document.getElementById('racePast').disabled = false; document.getElementById('raceParticiple').disabled = false;
-                    racePastDone = false; racePartDone = false;
+                    racePastDone = false; racePartDone = false; raceHadMistake = false;
                     document.getElementById('raceResult').textContent = '';
                     document.getElementById('racePast').focus();
                 }, 300);
             }
         } else {
-            if (val.length > 0) input.className = 'wrong'; else input.className = '';
+            if (val.length > 0) {
+                input.className = 'wrong';
+                if (!correct.startsWith(val)) raceHadMistake = true;
+            } else {
+                input.className = '';
+            }
             if (field === 'past') racePastDone = false; else racePartDone = false;
         }
     }
@@ -1822,6 +2696,8 @@
     document.getElementById('raceParticiple').addEventListener('input', function() { checkRaceField(this, 'participle'); });
     function showRaceAnswer() {
         if (!raceVerb) return;
+        raceHadMistake = true;
+        markVerbResult(raceVerb, true);
         document.getElementById('racePast').value = raceVerb.past;
         document.getElementById('raceParticiple').value = raceVerb.participle;
         document.getElementById('racePast').className = 'correct';
@@ -1836,12 +2712,12 @@
     // ============================================================
     // 📝 CONJUGAÇÃO
     // ============================================================
-    let conjVerb = null, conjHits = 0, conjLocked = false;
+    let conjVerb = null, conjHits = 0, conjLocked = false, conjHadMistake = false;
 
     function startConjugation() {
         if (activeVerbs.length === 0) { document.getElementById('conjWord').textContent = '—'; return; }
         const v = getRandomVerb(); if (!v) return;
-        conjVerb = v; conjLocked = false;
+        conjVerb = v; conjLocked = false; conjHadMistake = false;
         document.getElementById('conjWord').textContent = v.translation;
         document.getElementById('conjTranslation').textContent = currentDir === 'en2pt'
             ? '🔎 Dica: ' + v.present
@@ -1871,6 +2747,7 @@
             else { el.className = 'wrong'; allOk = false; }
         });
         if (allOk) {
+            markVerbResult(conjVerb, conjHadMistake);
             pairs.forEach(([id]) => { document.getElementById(id).disabled = true; });
             conjHits++; document.getElementById('conjHits').textContent = conjHits;
             playCorrectSound();
@@ -1879,12 +2756,15 @@
             conjLocked = true;
             setTimeout(startConjugation, 1100);
         } else {
+            conjHadMistake = true;
             document.getElementById('conjResult').textContent = '❌ Verifique os campos destacados';
             document.getElementById('conjResult').style.color = '#f87171';
         }
     }
     function showConjAnswer() {
         if (!conjVerb) return;
+        conjHadMistake = true;
+        markVerbResult(conjVerb, true);
         document.getElementById('conjPresent').value = conjVerb.present;
         document.getElementById('conjPast').value = conjVerb.past;
         document.getElementById('conjParticiple').value = conjVerb.participle;
@@ -1983,6 +2863,7 @@
         const isRight = (userSaysTrue === tfIsCorrect);
 
         if (isRight) {
+            markVerbResult(tfVerb, false);
             tfHits++; tfStreak++;
             playCorrectSound();
             card.classList.add('correct-answer', 'flash-correct');
@@ -1992,6 +2873,7 @@
                 if (document.getElementById('game-truefalse').classList.contains('active')) startTrueFalse();
             }, 1000);
         } else {
+            markVerbResult(tfVerb, true);
             tfMisses++; tfStreak = 0;
             card.classList.add('wrong-answer');
             document.getElementById('tfResult').textContent = '❌ Errou! A forma correta é: ' + tfVerb.present + ' → ' + tfVerb.past + ' → ' + tfVerb.participle;
@@ -2007,6 +2889,7 @@
 
     function showTrueFalseAnswer() {
         if (!tfVerb) return;
+        if (!tfLocked) markVerbResult(tfVerb, true);
         tfLocked = true;
         document.getElementById('tfBtnTrue').disabled = true;
         document.getElementById('tfBtnFalse').disabled = true;
@@ -2028,11 +2911,11 @@
     // 🎲 TABULEIRO
     // ============================================================
     const BOARD_SIZE = 20;
-    let boardVerb = null, boardPos = 0, boardOver = false;
+    let boardVerb = null, boardPos = 0, boardOver = false, boardHadMistake = false;
 
     function startBoard() {
         if (activeVerbs.length === 0) { document.getElementById('boardWord').textContent = '—'; return; }
-        boardPos = 0; boardOver = false;
+        boardPos = 0; boardOver = false; boardHadMistake = false;
         document.getElementById('boardPos').textContent = '0';
         document.getElementById('boardMax').textContent = BOARD_SIZE;
         document.getElementById('boardResult').textContent = '';
@@ -2067,6 +2950,7 @@
         const okP = valP === boardVerb.past.toLowerCase();
         const okPp = valPp === boardVerb.participle.toLowerCase();
         if (okP && okPp) {
+            markVerbResult(boardVerb, boardHadMistake);
             p.className = 'correct'; pp.className = 'correct';
             p.disabled = true; pp.disabled = true;
             playCorrectSound();
@@ -2083,7 +2967,7 @@
             }
             setTimeout(() => {
                 const next = getRandomVerb(); if (!next) return;
-                boardVerb = next;
+                boardVerb = next; boardHadMistake = false;
                 document.getElementById('boardWord').textContent = getPrompt(next);
                 document.getElementById('boardTranslation').textContent = '🔎 ' + getHint(next);
                 p.value = ''; pp.value = ''; p.className = ''; pp.className = '';
@@ -2092,6 +2976,8 @@
                 p.focus();
             }, 400);
         } else {
+            boardHadMistake = true;
+            markVerbResult(boardVerb, true);
             if (!okP) p.className = 'wrong';
             if (!okPp) pp.className = 'wrong';
             boardPos = Math.max(boardPos - 1, 0);
@@ -2107,6 +2993,8 @@
     }
     function showBoardAnswer() {
         if (!boardVerb) return;
+        boardHadMistake = true;
+        markVerbResult(boardVerb, true);
         const p = document.getElementById('boardPast'), pp = document.getElementById('boardParticiple');
         p.value = boardVerb.past; pp.value = boardVerb.participle;
         p.className = 'correct'; pp.className = 'correct';
@@ -2187,6 +3075,7 @@
                 document.getElementById('quizHint').textContent = 'Selecione o Particípio correto';
                 setTimeout(() => { quizLocked = false; renderQuizOptions(); }, 700);
             } else {
+                markVerbResult(quizVerb, false);
                 quizPoints++; quizStreak++;
                 document.getElementById('quizPoints').textContent = quizPoints;
                 document.getElementById('quizStreak').textContent = quizStreak;
@@ -2196,6 +3085,7 @@
                 setTimeout(() => startQuiz(), 1000);
             }
         } else {
+            markVerbResult(quizVerb, true);
             btn.classList.add('wrong');
             quizStreak = 0;
             document.getElementById('quizStreak').textContent = '0';
@@ -2206,6 +3096,7 @@
     }
     function showQuizAnswer() {
         if (!quizVerb) return;
+        if (!quizLocked) markVerbResult(quizVerb, true);
         const field = quizStep === 0 ? 'past' : 'participle';
         const correct = quizVerb[field];
         document.querySelectorAll('.quiz-option').forEach(el => {
@@ -2224,7 +3115,7 @@
     const BATTLE_WIN = 10;
     let battleVerb = null, battlePlayer = 0, battleCpu = 0;
     let battleCpuInterval = null, battleRunning = false, battleRoundActive = false;
-    let battlePastDone = false, battlePartDone = false;
+    let battlePastDone = false, battlePartDone = false, battleHadMistake = false;
 
     function updateBattleScore() {
         document.getElementById('battlePlayerScoreDisplay').textContent = battlePlayer;
@@ -2245,7 +3136,7 @@
         if (battlePlayer >= BATTLE_WIN || battleCpu >= BATTLE_WIN) { endBattle(); return; }
         const v = getRandomVerb(); if (!v) return;
         battleVerb = v; battleRoundActive = true;
-        battlePastDone = false; battlePartDone = false;
+        battlePastDone = false; battlePartDone = false; battleHadMistake = false;
         document.getElementById('battlePromptLabel').textContent = getPromptLabel();
         document.getElementById('battleWord').textContent = getPrompt(v);
         document.getElementById('battleTranslation').textContent = '🔎 ' + getHint(v);
@@ -2291,6 +3182,7 @@
             if (battlePastDone && battlePartDone) submitBattleAnswer();
         } else if (!correct.startsWith(val)) {
             input.className = 'wrong';
+            battleHadMistake = true;
         } else {
             input.className = '';
         }
@@ -2301,6 +3193,7 @@
         if (p.value.trim().toLowerCase() !== battleVerb.past.toLowerCase()) return;
         if (pp.value.trim().toLowerCase() !== battleVerb.participle.toLowerCase()) return;
         if (battleCpuInterval) { clearInterval(battleCpuInterval); battleCpuInterval = null; }
+        markVerbResult(battleVerb, battleHadMistake);
         battlePlayer++; updateBattleScore();
         document.getElementById('battleStatus').textContent = '🎉 Você venceu o round!';
         document.getElementById('battleResult').textContent = '🧑 +1! (' + battleVerb.present + ' → ' + battleVerb.past + ' → ' + battleVerb.participle + ')';
@@ -2327,6 +3220,8 @@
     }
     function showBattleAnswer() {
         if (!battleVerb) return;
+        battleHadMistake = true;
+        markVerbResult(battleVerb, true);
         if (battleCpuInterval) { clearInterval(battleCpuInterval); battleCpuInterval = null; }
         document.getElementById('battlePast').value = battleVerb.past;
         document.getElementById('battleParticiple').value = battleVerb.participle;
@@ -2393,6 +3288,7 @@
         if (targetInterval) { clearInterval(targetInterval); targetInterval = null; }
         document.querySelectorAll('.target-alvo').forEach(el => el.classList.add('disabled'));
         if (opt.correct) {
+            markVerbResult(targetVerb, false);
             btn.classList.add('correct');
             playCorrectSound();
             targetPoints++;
@@ -2401,6 +3297,7 @@
             document.getElementById('targetResult').style.color = '#4ade80';
             setTimeout(startTarget, 800);
         } else {
+            markVerbResult(targetVerb, true);
             btn.classList.add('wrong');
             document.getElementById('targetResult').textContent = '❌ Errou! Era: ' + targetVerb.present + ' → ' + targetVerb.past + ' → ' + targetVerb.participle + ' (' + targetVerb.translation + ')';
             document.getElementById('targetResult').style.color = '#f87171';
@@ -2418,6 +3315,7 @@
                 clearInterval(targetInterval); targetInterval = null;
                 if (!targetLocked) {
                     targetLocked = true;
+                    markVerbResult(targetVerb, true);
                     document.getElementById('targetResult').textContent = '⏰ Tempo! Era: ' + targetVerb.present + ' → ' + targetVerb.past + ' → ' + targetVerb.participle;
                     document.getElementById('targetResult').style.color = '#f87171';
                     document.querySelectorAll('.target-alvo').forEach(el => el.classList.add('disabled'));
@@ -2428,6 +3326,7 @@
     }
     function showTargetAnswer() {
         if (!targetVerb) return;
+        if (!targetLocked) markVerbResult(targetVerb, true);
         if (targetInterval) { clearInterval(targetInterval); targetInterval = null; }
         const useTranslation = currentDir === 'en2pt';
         const correct = useTranslation ? targetVerb.translation : targetVerb.present;
@@ -2455,7 +3354,7 @@
         }
         tableData = activeVerbs.map((v, i) => ({
             ...v, index: i,
-            presentDone: false, pastDone: false, partDone: false, done: false
+            presentDone: false, pastDone: false, partDone: false, done: false, hadMistake: false
         }));
         tableDone = 0; tableLocked = false;
         const total = tableData.length;
@@ -2552,6 +3451,7 @@
                 checkTableRow(v, idx);
             } else if (!correct.startsWith(val)) {
                 this.classList.add('wrong');
+                v.hadMistake = true;
             } else {
                 this.classList.remove('wrong');
             }
@@ -2575,6 +3475,7 @@
         if (v.done) return;
         if (isRowComplete(v)) {
             v.done = true;
+            markVerbResult(v, v.hadMistake);
             tableDone++;
             updateTableProgress();
             document.getElementById('tableResult').textContent = '✅ Correto! (' + tableDone + '/' + tableData.length + ')';
@@ -2612,6 +3513,8 @@
         }
         if (targetIdx < 0 || targetIdx >= tableData.length || !targetInput) return;
         const v = tableData[targetIdx];
+        v.hadMistake = true;
+        markVerbResult(v, true);
         const field = targetInput.dataset.field;
         targetInput.value = v[field];
         targetInput.classList.add('correct');
@@ -2631,6 +3534,10 @@
         const pt2en = currentDir === 'pt2en';
         const lockPastPart = pt2en && !includePastParticiple;
         tableData.forEach((v, i) => {
+            if (!v.done) {
+                v.hadMistake = true;
+                markVerbResult(v, true);
+            }
             const inputs = document.querySelectorAll('#tableBody .translation-input[data-index="' + i + '"]');
             inputs.forEach(inp => {
                 const field = inp.dataset.field;
@@ -2670,6 +3577,8 @@
 
     function revealCurrentRaceField() {
         if (!raceVerb) return;
+        raceHadMistake = true;
+        markVerbResult(raceVerb, true);
         const target = getTargetFieldInput(['racePast', 'raceParticiple']);
         if (!target) { showRaceAnswer(); return; }
         const field = target.id === 'racePast' ? 'past' : 'participle';
@@ -2681,6 +3590,8 @@
 
     function revealCurrentConjField() {
         if (!conjVerb || conjLocked) return;
+        conjHadMistake = true;
+        markVerbResult(conjVerb, true);
         const ids = ['conjPresent', 'conjPast', 'conjParticiple'];
         const fieldMap = { conjPresent: 'present', conjPast: 'past', conjParticiple: 'participle' };
         const labelMap = { conjPresent: 'Presente', conjPast: 'Passado', conjParticiple: 'Particípio' };
@@ -2711,6 +3622,8 @@
 
     function revealCurrentBoardField() {
         if (!boardVerb || boardOver) return;
+        boardHadMistake = true;
+        markVerbResult(boardVerb, true);
         const ids = ['boardPast', 'boardParticiple'];
         const target = getTargetFieldInput(ids);
         if (!target) { showBoardAnswer(); return; }
@@ -2736,6 +3649,8 @@
 
     function revealCurrentBattleField() {
         if (!battleVerb || !battleRoundActive) return;
+        battleHadMistake = true;
+        markVerbResult(battleVerb, true);
         const ids = ['battlePast', 'battleParticiple'];
         const target = getTargetFieldInput(ids);
         if (!target) { showBattleAnswer(); return; }
