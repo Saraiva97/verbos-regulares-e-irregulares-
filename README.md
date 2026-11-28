@@ -13,7 +13,7 @@
   <img src="https://img.shields.io/badge/Funciona_Offline-Sim-8b5cf6?style=for-the-badge" alt="Funciona Offline" />
 </p>
 
-[🚀 **Clique aqui para Jogar Online**](https://seu-usuario.github.io/seu-repositorio/) • [🕹️ **Como são os Jogos**](#-os-9-jogos-para-praticar)
+[🚀 **Clique aqui para Jogar Online**](https://saraiva97.github.io/verbos-regulares-e-irregulares-/) • [🕹️ **Como são os Jogos**](#-os-9-jogos-para-praticar)
 
 </div>
 
